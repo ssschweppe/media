@@ -9,6 +9,7 @@ ru:
       category: Категория
       post: Пост
       subscriber: Подписчик
+      comment: Комментарий
     attributes:
       subscriber:
         email: Почта
@@ -19,6 +20,8 @@ ru:
         password_confirmation: Подтверждение пароля
         current_password: Текущий пароль
         role: Роль
+        nickname: Ник
+        bio: О себе
       rubric:
         name: Название
         slug: Slug
@@ -44,6 +47,11 @@ ru:
         body: Текст
         status: Статус
         published_at: Дата публикации
+        kind: Тип
+        tag_list: Теги
+      comment:
+        body: Комментарий
+        parent: Комментарий, на который отвечают,
     errors:
       messages:
         restrict_dependent_destroy:
@@ -76,6 +84,8 @@ ru:
       too_long:
         one: "слишком длинный (максимум %{count} символ)"
         other: "слишком длинный (максимум %{count} симв.)"
+      too_many_tags: "— не больше %{count}"
+      too_many_links: "Ссылок «Дальше» может быть не больше двух"
       slug_format: "может содержать только строчную латиницу, цифры и дефисы между словами"
       # Сообщения CarrierWave
       extension_allowlist_error: "в формате %{extension} не подходит, можно: %{allowed_types}"

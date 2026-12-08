@@ -3,12 +3,13 @@
 
   <nav class="site-nav">
     <%= link_to "Разборы", posts_path %>
+    <%= link_to "Проверить смету", checklists_path %>
     <%= link_to "О проекте", about_path %>
   </nav>
 
   <div class="site-user">
     <% if user_signed_in? %>
-      <span><%= current_user.email %></span>
+      <span><%= current_user.nickname %></span>
 
       <% if current_user.admin? %>
         <%= link_to "Админка", admin_root_path %>

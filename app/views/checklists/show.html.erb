@@ -1,0 +1,36 @@
+<% content_for :title, "Чек-лист: #{@category.name}" %>
+
+<div class="page">
+  <article class="article" data-controller="checklist" data-checklist-key-value="terrakot.checklist.<%= @category.slug %>">
+    <p class="article-back-top"><%= link_to "← Другой тип продукта", checklists_path %></p>
+    <h1>Что проверить в смете: <%= @category.name %></h1>
+    <p class="hint">Отмечайте, что нашлось. Вопросы по остальным пунктам соберутся внизу. Отметки остаются в этом браузере.</p>
+    <p class="checklist-total" data-checklist-target="total" aria-live="polite"></p>
+
+    <ul class="checklist">
+      <% @blocks.each do |block| %>
+        <li>
+          <label>
+            <input type="checkbox" value="<%= block.code %>" data-question="<%= block.question %>"
+                   data-checklist-target="box" data-action="checklist#change">
+            <strong><%= block.title %></strong>
+          </label>
+          <p class="article-meta">
+            <%= block.level_name %><% if block.hint.present? %> · в смете: <%= block.hint %><% end %>
+          </p>
+          <% if block.why_it_matters.present? %>
+            <p><%= block.why_it_matters %></p>
+          <% end %>
+          <% if block.question.present? %>
+            <p class="checklist-question">Спросите: <%= block.question %></p>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+
+    <section class="checklist-result" data-checklist-target="result" hidden>
+      <h2>Что спросить у студии</h2>
+      <ol data-checklist-target="questions"></ol>
+    </section>
+  </article>
+</div>

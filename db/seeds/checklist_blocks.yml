@@ -1,0 +1,193 @@
+# Пункты чек-листа. Порядок в файле — порядок на странице.
+# Без category пункт общий для всех продуктов; category — slug категории.
+# level: required (обязательно) или recommended (желательно).
+# hint — как это называется в сметах, why_it_matters — что будет без пункта, question — вопрос студии.
+
+# ---- Общие ----
+- code: breakdown
+  title: "Разбивка по позициям"
+  level: required
+  hint: "этапы, функции, часы и сумма по каждой строке"
+  why_it_matters: "Одну строку «разработка» нельзя ни проверить, ни сравнить с другим предложением."
+  question: "Можете разложить сумму по функциям и этапам?"
+
+- code: hosting
+  title: "Хостинг и инфраструктура"
+  level: required
+  hint: "сервер, домен, настройка окружения"
+  why_it_matters: "Появится отдельный счёт, а доступы могут остаться у студии."
+  question: "Кто платит за хостинг и домен и на кого они оформлены?"
+
+- code: backups
+  title: "Резервные копии"
+  level: required
+  hint: "бэкапы, резервное копирование"
+  why_it_matters: "После сбоя или ошибки данные не восстановить."
+  question: "Как часто делаются копии и проверяли ли восстановление из них?"
+
+- code: monitoring
+  title: "Мониторинг"
+  level: recommended
+  hint: "отслеживание доступности, уведомления об ошибках"
+  why_it_matters: "О том, что всё не работает, первыми узнают клиенты."
+  question: "Кто и как узнает, что сервис перестал работать?"
+
+- code: security
+  title: "Безопасность"
+  level: required
+  hint: "HTTPS, права доступа, обновления"
+  why_it_matters: "Взлом и утечка персональных данных обойдутся дороже защиты."
+  question: "Что сделано для защиты данных и кто ставит обновления?"
+
+- code: testing
+  title: "Тестирование"
+  level: required
+  hint: "тестирование, QA, приёмочные испытания"
+  why_it_matters: "Ошибки найдут пользователи, а исправление станет платной доработкой."
+  question: "Что проверяется перед сдачей и на каких устройствах?"
+
+- code: support
+  title: "Поддержка и гарантия"
+  level: required
+  hint: "гарантийный срок, сопровождение, SLA"
+  why_it_matters: "После сдачи некому бесплатно исправить ошибку."
+  question: "Какой срок гарантии, что в него входит и как быстро отвечают?"
+
+- code: handover
+  title: "Передача кода и документации"
+  level: required
+  hint: "исходный код, доступы, права на результат"
+  why_it_matters: "Сменить подрядчика не получится без переделки с нуля."
+  question: "Когда и в каком виде передаются код, доступы и права?"
+
+- code: revisions
+  title: "Правки и приёмка"
+  level: recommended
+  hint: "число итераций, сроки согласования"
+  why_it_matters: "Каждая правка может стать платной, а молчание — согласием."
+  question: "Сколько раундов правок входит и что будет, если не ответить в срок?"
+
+# ---- Сайт организации ----
+- code: site_cms
+  category: sajt-organizacii
+  title: "Редактирование сайта самими"
+  level: required
+  hint: "CMS, админка"
+  why_it_matters: "За каждую новость или замену телефона придётся платить студии."
+  question: "Что мы сможем менять сами, без разработчика?"
+
+- code: site_content
+  category: sajt-organizacii
+  title: "Тексты и фотографии"
+  level: required
+  hint: "наполнение, контент"
+  why_it_matters: "Сайт сдадут пустым, а запуск застрянет на материалах."
+  question: "Кто готовит и размещает тексты и фотографии?"
+
+- code: site_forms_seo
+  category: sajt-organizacii
+  title: "Формы заявок и основы SEO"
+  level: recommended
+  hint: "обратная связь, метаданные, карта сайта, перенаправления"
+  why_it_matters: "Заявки могут не доходить, а сайт пропадёт из поиска после переезда."
+  question: "Куда приходят заявки и сохранятся ли старые адреса страниц?"
+
+# ---- Интернет-магазин ----
+- code: shop_payment
+  category: internet-magazin
+  title: "Оплата и чеки"
+  level: required
+  hint: "эквайринг, онлайн-касса"
+  why_it_matters: "Без кассы и чеков принимать оплату нельзя."
+  question: "Какие способы оплаты подключаются и входят ли чеки?"
+
+- code: shop_delivery
+  category: internet-magazin
+  title: "Доставка"
+  level: required
+  hint: "службы доставки, расчёт стоимости"
+  why_it_matters: "Стоимость доставки придётся считать вручную для каждого заказа."
+  question: "Какие службы доставки подключаются и как считается цена?"
+
+- code: shop_integrations
+  category: internet-magazin
+  title: "Связь с учётной системой"
+  level: recommended
+  hint: "интеграция с CRM, складом, 1С"
+  why_it_matters: "Остатки и заказы будут переносить руками и ошибаться."
+  question: "С чем обмениваются данными и что делать, если обмен сломается?"
+
+# ---- Мобильное приложение ----
+- code: app_platforms
+  category: mobilnoe-prilozhenie
+  title: "Платформы"
+  level: required
+  hint: "iOS, Android, кроссплатформенная разработка"
+  why_it_matters: "Вторая платформа может оказаться отдельным проектом."
+  question: "Сумма включает и iOS, и Android?"
+
+- code: app_publication
+  category: mobilnoe-prilozhenie
+  title: "Публикация в магазинах приложений"
+  level: required
+  hint: "App Store, Google Play, RuStore"
+  why_it_matters: "Приложение будет готово, но скачать его будет негде."
+  question: "Кто публикует и на чей аккаунт?"
+
+- code: app_server
+  category: mobilnoe-prilozhenie
+  title: "Серверная часть и админка"
+  level: required
+  hint: "бэкенд, API, панель управления"
+  why_it_matters: "Без них в приложении нечего показывать и нечем управлять."
+  question: "Входит ли сервер и экран, где мы меняем данные?"
+
+# ---- Внутренний инструмент ----
+- code: tool_roles
+  category: vnutrennij-instrument
+  title: "Роли и права сотрудников"
+  level: required
+  hint: "авторизация, уровни доступа"
+  why_it_matters: "Все увидят всё, включая деньги и чужих клиентов."
+  question: "Какие роли есть и кто их настраивает?"
+
+- code: tool_import
+  category: vnutrennij-instrument
+  title: "Перенос старых данных"
+  level: required
+  hint: "миграция, импорт из таблиц"
+  why_it_matters: "Старая и новая системы будут жить параллельно."
+  question: "Кто переносит данные и проверяет, что ничего не потерялось?"
+
+- code: tool_training
+  category: vnutrennij-instrument
+  title: "Обучение сотрудников"
+  level: recommended
+  hint: "инструкции, обучение"
+  why_it_matters: "Инструментом не будут пользоваться."
+  question: "Будет ли обучение и инструкция?"
+
+# ---- Telegram-бот ----
+- code: bot_scenarios
+  category: telegram-bot
+  title: "Список команд и сценариев"
+  level: required
+  hint: "сценарии диалогов, меню"
+  why_it_matters: "Каждую новую ветку диалога посчитают доработкой."
+  question: "Где описано, что бот умеет и как отвечает на непонятное?"
+
+- code: bot_ownership
+  category: telegram-bot
+  title: "Кому принадлежит бот"
+  level: required
+  hint: "BotFather, токен, аккаунт-владелец"
+  why_it_matters: "Без доступа владельца бота и подписчиков не забрать."
+  question: "На чей аккаунт создаётся бот и когда передаётся токен?"
+
+- code: bot_admin
+  category: telegram-bot
+  title: "Админка и рассылки"
+  level: recommended
+  hint: "панель управления, уведомления"
+  why_it_matters: "Менять тексты и отправлять сообщения сможет только разработчик."
+  question: "Как мы меняем тексты и делаем рассылку?"

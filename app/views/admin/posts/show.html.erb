@@ -3,7 +3,7 @@
 <div class="admin-title">
   <h1><%= @post.title %></h1>
   <div class="admin-actions">
-    <% if @post.published? %>
+    <% if @post.published? && !@post.question? %>
       <%= link_to "Открыть на сайте", post_path(@post.slug) %>
     <% end %>
     <%= link_to "Изменить", edit_admin_post_path(@post), class: "button" %>
@@ -24,11 +24,23 @@
     </tr>
     <tr>
       <th>Рубрика</th>
-      <td><%= link_to @post.rubric.name, admin_rubric_path(@post.rubric) %></td>
+      <td><%= @post.rubric ? link_to(@post.rubric.name, admin_rubric_path(@post.rubric)) : "—" %></td>
     </tr>
     <tr>
       <th>Категория</th>
       <td><%= @post.category ? link_to(@post.category.name, admin_category_path(@post.category)) : "—" %></td>
+    </tr>
+    <tr>
+      <th>Тип</th>
+      <td><%= @post.kind_name %></td>
+    </tr>
+    <tr>
+      <th>Теги</th>
+      <td><%= @post.tag_list.join(", ").presence || "—" %></td>
+    </tr>
+    <tr>
+      <th>Стадии</th>
+      <td><%= @post.stages.map { |s| Post::STAGES[s] }.join(", ").presence || "—" %></td>
     </tr>
     <tr>
       <th>Опубликован</th>

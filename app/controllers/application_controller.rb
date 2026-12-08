@@ -14,11 +14,21 @@ class ApplicationController < ActionController::Base
       end
     end
   end
+  # Devise по умолчанию пропускает только email и пароль, ник добавляем сами
+  before_action :permit_nickname, if: :devise_controller?
+
   def after_sign_in_path_for(resource)
     if resource.admin?
       admin_root_path
     else
       super
     end
+  end
+
+  private
+
+  def permit_nickname
+    devise_parameter_sanitizer.permit(:sign_up, keys: [ :nickname ])
+    devise_parameter_sanitizer.permit(:account_update, keys: [ :nickname ])
   end
 end

@@ -1,0 +1,32 @@
+<section id="comments" class="comments">
+  <h2>Комментарии</h2>
+
+  <% if comments.empty? %>
+    <p class="hint">Пока никто не написал.</p>
+  <% end %>
+
+  <% comments.each do |comment| %>
+    <div class="comment-thread">
+      <%= render "comments/comment", comment: comment %>
+
+      <div class="comment-replies">
+        <% comment.replies.each do |reply| %>
+          <%= render "comments/comment", comment: reply %>
+        <% end %>
+
+        <% if user_signed_in? && !comment.hidden? %>
+          <details class="comment-reply">
+            <summary>Ответить</summary>
+            <%= render "comments/form", post: post, parent: comment %>
+          </details>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+
+  <% if user_signed_in? %>
+    <%= render "comments/form", post: post, parent: nil %>
+  <% else %>
+    <p><%= link_to "Войдите", new_user_session_path %>, чтобы оставить комментарий.</p>
+  <% end %>
+</section>

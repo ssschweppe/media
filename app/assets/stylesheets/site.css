@@ -1,11 +1,11 @@
 .site-header {
   display: flex;
   flex-wrap: wrap;
-  gap: 1rem 1.5rem;
+  gap: 0.5rem 1.5rem;
   align-items: center;
   max-width: var(--width-page);
   margin: 0 auto;
-  padding: 1rem 1.5rem;
+  padding: 0.75rem 1rem;
   border-bottom: 1px solid var(--color-line);
 }
 
@@ -17,10 +17,12 @@
   text-decoration: none;
 }
 
+/* На телефоне меню — отдельной строкой под логотипом и кнопками входа */
 .site-nav {
   display: flex;
-  flex: 1;
   flex-wrap: wrap;
+  order: 1;
+  width: 100%;
   gap: 1rem;
 }
 
@@ -29,6 +31,7 @@
   flex-wrap: wrap;
   gap: 0.75rem;
   align-items: center;
+  margin-left: auto;
   color: var(--color-muted);
   font-size: 0.875rem;
 }
@@ -36,18 +39,18 @@
 .site-main {
   max-width: var(--width-page);
   margin: 0 auto;
-  padding: 0 1.5rem 4rem;
+  padding: 0 1rem 3rem;
 }
 
 /* Обычная страница с текстом */
 .page {
-  padding-top: 2rem;
+  padding-top: 1rem;
 }
 
 /* Список постов */
 .post-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 2rem;
 }
 
@@ -91,7 +94,7 @@
 
 .article-header h1 {
   margin: 0.25rem 0 1rem;
-  font-size: clamp(2rem, 5vw, 3rem);
+  font-size: clamp(1.75rem, 1.25rem + 2.5vw, 3rem);
 }
 
 .article-lead {
@@ -106,8 +109,10 @@
   border-radius: var(--radius);
 }
 
+/* Длинные ссылки и широкие таблицы не растягивают страницу */
 .article-body {
-  font-size: 1.125rem;
+  font-size: 1.0625rem;
+  overflow-wrap: anywhere;
 }
 
 .article-body h2 {
@@ -122,6 +127,8 @@
 }
 
 .article-body table {
+  display: block;
+  overflow-x: auto;
   border-collapse: collapse;
 }
 
@@ -129,4 +136,176 @@
 .article-body td {
   padding: 0.25rem 0.5rem;
   border: 1px solid var(--color-line);
+}
+
+/* Теги */
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tags a {
+  display: inline-block;
+  padding: 0.125rem 0.75rem;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+
+.article-next,
+.comments {
+  max-width: var(--width-text);
+  margin: 2.5rem auto 0;
+}
+
+/* Комментарии: ответы сдвинуты вправо */
+.comment-thread {
+  margin-bottom: 1.5rem;
+  overflow-wrap: anywhere;
+}
+
+.comment {
+  margin-bottom: 0.75rem;
+}
+
+.comment p {
+  margin: 0.25rem 0;
+}
+
+.comment-replies {
+  padding-left: 1rem;
+  border-left: 2px solid var(--color-line);
+}
+
+.comment-reply summary {
+  color: var(--color-accent);
+  cursor: pointer;
+}
+
+.button-small {
+  padding: 0.125rem 0.5rem;
+  font-size: 0.8125rem;
+}
+
+/* «Что проверить в смете» */
+.choice-list,
+.checklist {
+  padding: 0;
+  list-style: none;
+}
+
+.choice-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.choice-list a {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 1rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.choice-list a:hover {
+  border-color: var(--color-accent);
+}
+
+.choice-list span {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.checklist li {
+  padding: 1rem 0;
+  border-top: 1px solid var(--color-line);
+}
+
+.checklist label {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  cursor: pointer;
+}
+
+.checklist input {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--color-accent);
+}
+
+.checklist p {
+  margin: 0.25rem 0 0;
+}
+
+.checklist-question {
+  color: var(--color-accent);
+}
+
+/* Счётчик остаётся на виду при прокрутке */
+.checklist-total {
+  position: sticky;
+  top: 0;
+  margin: 0;
+  padding: 0.5rem 0;
+  background: var(--color-paper);
+  font-weight: 600;
+}
+
+.checklist-result {
+  margin-top: 2rem;
+}
+
+.checklist-result li {
+  margin-bottom: 0.5rem;
+}
+
+@media (min-width: 768px) {
+  .site-header {
+    padding: 1rem 1.5rem;
+  }
+
+  .site-nav {
+    flex: 1;
+    order: 0;
+    width: auto;
+  }
+
+  .site-main {
+    padding: 0 1.5rem 4rem;
+  }
+
+  .page {
+    padding-top: 2rem;
+  }
+
+  .post-list,
+  .choice-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .post-list {
+    gap: 2rem;
+  }
+
+  .article-body {
+    font-size: 1.125rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .post-list,
+  .choice-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }

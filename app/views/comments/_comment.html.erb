@@ -1,0 +1,19 @@
+<% admin = user_signed_in? && current_user.admin? %>
+<article id="comment-<%= comment.id %>" class="comment">
+  <p class="article-meta">
+    <strong><%= comment.author_name %></strong>
+    · <%= time_tag comment.created_at, l(comment.created_at) %>
+  </p>
+
+  <% if comment.hidden? %>
+    <p class="hint">Комментарий скрыт модератором.</p>
+  <% end %>
+  <% if !comment.hidden? || admin %>
+    <%= simple_format comment.body %>
+  <% end %>
+
+  <% if admin %>
+    <%= button_to (comment.hidden? ? "Вернуть" : "Скрыть"), admin_comment_path(comment),
+                  method: :patch, class: "button-secondary button-small" %>
+  <% end %>
+</article>

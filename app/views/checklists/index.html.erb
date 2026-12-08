@@ -1,0 +1,17 @@
+<% content_for :title, "Что проверить в смете" %>
+
+<section class="page">
+  <h1>Что проверить в смете</h1>
+  <p>Выберите, что вы заказываете, и получите список пунктов, которые стоит найти в предложении студии.</p>
+
+  <ul class="choice-list">
+    <% @categories.each do |category| %>
+      <li>
+        <%= link_to checklist_path(category.slug) do %>
+          <strong><%= category.name %></strong>
+          <span><%= category.description %></span>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+</section>

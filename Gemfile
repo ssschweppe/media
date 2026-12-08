@@ -71,3 +71,6 @@ gem "cancancan", "~> 3.6"
 gem "carrierwave", "~> 3.1"
 
 gem "redcarpet", "~> 3.6"
+
+gem "rack-cors", "~> 3.0"
+gem "acts-as-taggable-on", "~> 13.0"

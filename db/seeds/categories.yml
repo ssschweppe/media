@@ -20,7 +20,12 @@
   description: "CRM, кабинеты сотрудников, учётные системы."
   position: 4
 
+- name: "Telegram-бот"
+  slug: telegram-bot
+  description: "Боты и мини-приложения в мессенджере."
+  position: 5
+
 - name: "Другое"
   slug: drugoe
   description: "Всё, что не подходит под остальные категории."
-  position: 5
+  position: 6

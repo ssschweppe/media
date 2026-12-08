@@ -1,10 +1,13 @@
 # Демонстрационные посты.
 # Текст каждого поста — в db/seeds/posts/<slug>.md, обложка (cover) — файл из public/autoupload/post_covers.
 # rubric и category — slug рубрики и категории; category и cover можно не указывать.
+# tags — теги, stages — стадии проекта (idea, choosing, in_progress, done, support), next — ссылки «Дальше» (не больше двух).
 # status: draft, published или archived. Строки с «: » и даты берём в кавычки.
 
 - title: "Что бы мы выкинули: сайт строительной компании"
   slug: stroitelnaya-kompaniya
+  tags: ["техзадание", "лишнее в смете"]
+  stages: [idea, choosing]
   rubric: chto-by-my-vykinuli
   category: sajt-organizacii
   lead: "Вычеркните из техзадания то, что кажется лишним, и сравните свой выбор с решением редакции."
@@ -13,6 +16,9 @@
 
 - title: "Интернет-магазин мебели: что было в первой смете"
   slug: magazin-mebeli
+  tags: ["сметы", "поддержка", "интеграции"]
+  stages: [choosing]
+  next: [gde-najti-tehzadanie, sajt-muzeya]
   rubric: kejsy
   category: internet-magazin
   lead: "Владелец небольшой мебельной мастерской получил две сметы с разницей в два раза. Разбираем, из чего сложилась разница."
@@ -22,6 +28,9 @@
 
 - title: "Сайт музея по госзаказу: что вошло в техзадание"
   slug: sajt-muzeya
+  tags: ["техзадание", "госзакупки"]
+  stages: [idea, choosing]
+  next: [gde-najti-tehzadanie]
   rubric: goszakaz-pod-lupoj
   category: sajt-organizacii
   lead: "Читаем техзадание на сайт небольшого музея и отмечаем, какие пункты встречаются почти везде, а какие редко."
@@ -31,6 +40,9 @@
 
 - title: "Где найти техзадание на сайт в госзакупках"
   slug: gde-najti-tehzadanie
+  tags: ["техзадание", "госзакупки"]
+  stages: [idea]
+  next: [sajt-muzeya]
   rubric: goszakaz-pod-lupoj
   lead: "Короткая инструкция: как искать закупки на разработку сайтов и что смотреть в документах."
   status: published
@@ -38,6 +50,8 @@
 
 - title: "Приложение для доставки: почему смета выросла вдвое"
   slug: prilozhenie-dostavki
+  tags: ["сметы", "лишнее в смете"]
+  stages: [in_progress]
   rubric: kejsy
   category: mobilnoe-prilozhenie
   lead: "Сначала заказчик хотел приложение «как у всех», потом выяснилось, что половина функций нужна только курьерам."
@@ -46,6 +60,8 @@
 
 - title: "CRM для сервисного центра: какие модули отложили"
   slug: crm-servisnogo-centra
+  tags: ["сметы"]
+  stages: [done]
   rubric: kejsy
   category: vnutrennij-instrument
   lead: "Старый разбор, снят с публикации: данные устарели."

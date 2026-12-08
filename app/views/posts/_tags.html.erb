@@ -1,0 +1,8 @@
+<%# Теги поста: по клику открывается список материалов с этим тегом %>
+<% if post.tags.any? %>
+  <ul class="tags">
+    <% post.tags.each do |tag| %>
+      <li><%= link_to tag.name, posts_path(tag: tag.name) %></li>
+    <% end %>
+  </ul>
+<% end %>

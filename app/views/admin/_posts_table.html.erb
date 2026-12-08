@@ -17,7 +17,7 @@
             <%= link_to post.title, admin_post_path(post) %><br>
             <code class="hint"><%= post.slug %></code>
           </td>
-          <td><%= post.rubric.name %></td>
+          <td><%= post.rubric&.name || "—" %></td>
           <td><%= post.category&.name || "—" %></td>
           <td><%= render "admin/post_status", post: post %></td>
           <td><%= post.published_at ? l(post.published_at) : "—" %></td>

@@ -6,6 +6,12 @@
   <%= render "admin/form_errors", record: resource %>
 
   <div class="form-field">
+    <%= f.label :nickname %>
+    <%= f.text_field :nickname, autocomplete: "nickname", maxlength: 30 %>
+    <p class="hint">Его видят другие читатели. Почта нигде не показывается</p>
+  </div>
+
+  <div class="form-field">
     <%= f.label :email %>
     <%= f.email_field :email, autofocus: true, autocomplete: "email" %>
   </div>

@@ -18,6 +18,7 @@ class Admin::PostsController < Admin::BaseController
 
   def create
     @post = Post.new(post_params)
+    @post.author = current_user
 
     if @post.save
       redirect_to admin_post_path(@post), notice: "Пост создан"
@@ -47,6 +48,7 @@ class Admin::PostsController < Admin::BaseController
 
   def post_params
     params.expect(post: [ :rubric_id, :category_id, :title, :slug, :lead,
-                          :cover, :cover_cache, :remove_cover, :body, :status ])
+                          :cover, :cover_cache, :remove_cover, :body, :status,
+                          :kind, :tag_list, { stages: [] } ])
   end
 end

@@ -1,0 +1,9 @@
+<% field_id = "comment_body_#{parent&.id || "new"}" %>
+<%= form_with model: Comment.new, url: post_comments_path(post.slug), class: "comment-form" do |form| %>
+  <%= form.hidden_field :parent_id, value: parent&.id, id: nil %>
+  <div class="form-field">
+    <%= form.label :body, (parent ? "Ответ" : "Ваш комментарий"), for: field_id %>
+    <%= form.text_area :body, id: field_id, rows: 3, required: true, maxlength: 2000 %>
+  </div>
+  <%= form.submit "Отправить" %>
+<% end %>
