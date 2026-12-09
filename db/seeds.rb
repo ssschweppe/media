@@ -20,7 +20,6 @@ def clean_uploads_folder
   puts "Uploads folder just cleaned"
 end
 
-# Пароль только из переменной окружения, в коде его нет
 def create_admin
   user = User.create!(email: "admin@example.com", nickname: "Редакция", password: ENV.fetch("ADMIN_PASSWORD"), role: "admin")
   puts "User with id #{user.id} just created"
@@ -76,7 +75,7 @@ def create_post_links
   end
 end
 
-# Демо-читатель: от него комментарии, вопрос и «Мой проект». Пароль случайный, входить под ним не нужно
+# Пока что тестовый читатель с моковыми данными
 def create_demo_reader
   user = User.create!(email: "reader@example.com", nickname: "Ирина", password: SecureRandom.hex(16))
   user.projects.create!(title: "Сайт пекарни с предзаказом тортов", stage: "idea", budget_unknown: true,
@@ -107,7 +106,7 @@ def create_questions
   end
 end
 
-# Цифры вымышлены, чтобы показать сравнение. Для настоящей базы нужны записи читателей и открытые данные
+# Цифры моковые, для сравнения. Настоящие будут в базе позже
 def create_price_reports
   load_seed_file("price_reports").each do |data|
     category = Category.find_by!(slug: data["category"])
