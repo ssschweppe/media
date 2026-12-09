@@ -37,6 +37,3 @@
 /config/*.key
 
 
-# Мини-приложение
-/miniapp/node_modules
-/miniapp/dist
