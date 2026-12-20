@@ -1,0 +1,15 @@
+<%# question/item v2: закрыт / наведение / открыт / приглушён.
+    Открыт ответ: текст ответа белый, все вопросы в группе (.tk-questions) серые. %>
+<details class="tk-question" name="<%= local_assigns.fetch(:group, "questions") %>" <%= "open" if local_assigns[:open] %>>
+  <summary>
+    <span><%= title %></span>
+    <% if local_assigns[:tag].present? %><small class="tk-tag"><%= tag %></small><% end %>
+    <%= icon "plus" %><%= icon "minus" %>
+  </summary>
+  <div class="tk-answer">
+    <%= markdown(answer) %>
+    <% if local_assigns[:href] %>
+      <%= link_to href, class: "tk-link small" do %><span><%= local_assigns.fetch(:link_label, "Читать ответ редакции целиком") %></span><%= icon "arrow-up-right" %><% end %>
+    <% end %>
+  </div>
+</details>

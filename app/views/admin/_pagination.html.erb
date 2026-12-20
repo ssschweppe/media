@@ -1,0 +1,7 @@
+<% if @pages.to_i > 1 %>
+  <nav class="admin-actions admin-pages" aria-label="Страницы">
+    <%= link_to "Назад", url_for(only_path: true, params: request.query_parameters.merge("page" => @page - 1)) if @page > 1 %>
+    <span>Страница <%= @page %> из <%= @pages %></span>
+    <%= link_to "Дальше", url_for(only_path: true, params: request.query_parameters.merge("page" => @page + 1)) if @page < @pages %>
+  </nav>
+<% end %>

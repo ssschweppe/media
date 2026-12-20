@@ -8,15 +8,21 @@
   <%= hidden_field_tag :placement, placement, id: nil %>
 
   <div class="email-input__field">
-    <%= form.email_field :email, id: "subscriber_email_#{placement}", placeholder: "Подписаться на рассылку",
+    <%= form.email_field :email, id: "subscriber_email_#{placement}", placeholder: (placement == "footer" ? "Ваша почта" : "Подписаться на рассылку"),
           required: true, autocomplete: "email", readonly: sent, aria: { label: "Электронная почта" },
           data: { subscribe_target: "email", action: "input->subscribe#toggle" } %>
-    <button type="submit" class="email-input__send" aria-label="Подписаться" disabled data-subscribe-target="submit">
-      <svg viewBox="0 0 25 25" fill="none" aria-hidden="true">
-        <path d="M4.96647 11.9958L1.2998 23.4541L23.2998 11.9958L1.2998 1.4541L4.96647 11.9958ZM23.2998 11.9958H13.6748H4.96647" stroke="currentColor" stroke-width="1.5"/>
-      </svg>
-    </button>
+    <% unless placement == "footer" %>
+      <button type="submit" class="email-input__send" aria-label="Подписаться" disabled data-subscribe-target="submit">
+        <svg viewBox="0 0 25 25" fill="none" aria-hidden="true">
+          <path d="M4.96647 11.9958L1.2998 23.4541L23.2998 11.9958L1.2998 1.4541L4.96647 11.9958ZM23.2998 11.9958H13.6748H4.96647" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+      </button>
+    <% end %>
   </div>
+  <%# Подвал F3 (Figma 428:28471): отдельная чёрная кнопка «Подписаться» справа от поля %>
+  <% if placement == "footer" %>
+    <button type="submit" class="tk-button email-input__submit" disabled data-subscribe-target="submit">Подписаться</button>
+  <% end %>
 
   <label class="email-input__consent">
     <%= form.check_box :consent, id: "subscriber_consent_#{placement}", required: true, disabled: sent,

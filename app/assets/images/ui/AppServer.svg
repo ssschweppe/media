@@ -1,0 +1,22 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="220" height="203" viewBox="0 0 220 203" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="illustration/cover/app-server">
+<path id="Vector" d="M34 36H74C79.5228 36 84 40.4772 84 46V138C84 143.523 79.5228 148 74 148H34C28.4772 148 24 143.523 24 138V46C24 40.4772 28.4772 36 34 36Z" stroke-width="2" stroke="white"/>
+<path id="Vector_2" d="M46 46H62" stroke-width="2" stroke="white"/>
+<path id="Vector_3" d="M36 62H72V84H36V62Z" stroke-width="2" stroke="white"/>
+<path id="Vector_4" d="M36 96H72" stroke-width="2" stroke="white"/>
+<path id="Vector_5" d="M36 108H60" stroke-width="2" stroke="white"/>
+<path id="Vector_6" d="M78 49C82.9706 49 87 44.9706 87 40C87 35.0294 82.9706 31 78 31C73.0294 31 69 35.0294 69 40C69 44.9706 73.0294 49 78 49Z" fill="#FA5C1A"/>
+<path id="Vector_7" d="M92 92H95.3333M132 92H128.667M102 92H108.667M115.333 92H122" stroke-width="2" stroke="#6D6D6D"/>
+<path id="Vector_8" d="M112 97C114.761 97 117 94.7614 117 92C117 89.2386 114.761 87 112 87C109.239 87 107 89.2386 107 92C107 94.7614 109.239 97 112 97Z" fill="#FA5C1A"/>
+<path id="Vector_9" d="M140 50H200V76H140V50Z" stroke-width="2" stroke="white"/>
+<path id="Vector_10" d="M140 80H200V106H140V80Z" stroke-width="2" stroke="white"/>
+<path id="Vector_11" d="M140 110H200V136H140V110Z" stroke-width="2" stroke="white"/>
+<path id="Vector_12" d="M152 66C153.657 66 155 64.6569 155 63C155 61.3431 153.657 60 152 60C150.343 60 149 61.3431 149 63C149 64.6569 150.343 66 152 66Z" fill="white"/>
+<path id="Vector_13" d="M152 96C153.657 96 155 94.6569 155 93C155 91.3431 153.657 90 152 90C150.343 90 149 91.3431 149 93C149 94.6569 150.343 96 152 96Z" fill="#FA5C1A"/>
+<path id="Vector_14" d="M152 126C153.657 126 155 124.657 155 123C155 121.343 153.657 120 152 120C150.343 120 149 121.343 149 123C149 124.657 150.343 126 152 126Z" fill="white"/>
+<path id="Vector_15" d="M166 63H190" stroke-width="2" stroke="white"/>
+<path id="Vector_16" d="M166 93H190" stroke-width="2" stroke="white"/>
+<path id="Vector_17" d="M166 123H190" stroke-width="2" stroke="white"/>
+<path id="Vector_18" d="M20 172H23M200 172H197M29 172H35M41 172H47M53 172H59M65 172H71M77 172H83M89 172H95M101 172H107M113 172H119M125 172H131M137 172H143M149 172H155M161 172H167M173 172H179M185 172H191" stroke-width="2" stroke="#6D6D6D"/>
+</g>
+</svg>

@@ -1,0 +1,58 @@
+<%# Материал по макету «Материал v2b» (Figma, страница «рубрики и материал»): общий хиро, блоки рубрики, инструменты, «Читать дальше». %>
+<article class="tk-material" id="material-<%= @post.slug %>">
+  <header class="mat-hero">
+    <div class="mat-hero-text">
+      <nav class="tk-crumbs" aria-label="Хлебные крошки">
+        <%= link_to "главная", root_path %><span>/</span><%= link_to "материалы", materials_path %><span>/</span><%= link_to @post.rubric.name.downcase, rubric_path(@post.rubric.slug) %>
+      </nav>
+      <div class="mat-description">
+      <small class="mat-kind"><%= meta example[:kind], "#{example[:minutes]} минут" %></small>
+      <h1><%= example[:title] %></h1>
+      <p class="mat-lead"><%= example[:lead] %></p>
+      <dl class="mat-byline">
+        <div><dt>автор</dt><dd><%= example[:author] %></dd></div>
+        <div><dt>опубликовано</dt><dd><%= example[:date] %></dd></div>
+      </dl>
+      </div>
+      <div class="mat-actions" <%= "inert" if @preview %>>
+        <% if @bookmark %>
+          <%= button_to bookmark_path(@bookmark), method: :delete, class: "mat-icon-button saved", title: "Убрать из сохранённого", "aria-label": "Убрать из сохранённого" do %><%= icon "bookmark" %><% end %>
+        <% else %>
+          <%= button_to bookmarks_path(post_id: @post.id), class: "mat-icon-button", title: "Сохранить", "aria-label": "Сохранить" do %><%= icon "bookmark" %><% end %>
+        <% end %>
+        <button type="button" class="tk-button small outlined" data-controller="share" data-action="share#share" data-share-title-value="<%= example[:title] %>">Поделиться</button>
+      </div>
+    </div>
+    <div class="mat-hero-side">
+      <div class="mat-cover"><%= cover_image(@post.rubric.slug) %></div>
+      <nav class="mat-anchors" aria-label="В этом материале">
+        <small>■ в этом материале</small>
+        <% example[:anchors].each do |id, label| %>
+          <a href="#<%= id %>"><span><%= label %></span><%= icon "arrow-down" %></a>
+        <% end %>
+      </nav>
+    </div>
+  </header>
+
+  <%= render "examples/#{example[:partial]}" %>
+
+  <section id="tools" class="mat-section">
+    <%= render "examples/heading", title: "Инструменты для вашего проекта", text: "Готовим проверку сметы и сравнение цен." %>
+    <div class="tool-pair">
+      <%= ui :tool_card, title: "Проверка сметы", text: "Поможет найти лишние и пропущенные пункты в смете подрядчика.", illustration: "Check", href: checklists_path, label: "Проверить смету" %>
+      <%= ui :tool_card, title: "Сравнение цен", text: "Покажет, как цена соотносится с похожими проектами.", illustration: "Compare", href: comparison_path, label: "Сравнить цену" %>
+    </div>
+  </section>
+
+  <% more = Post.published.where(slug: example[:next]).includes(:rubric).index_by(&:slug).values_at(*example[:next]).compact %>
+  <% more = @linked if more.empty? %>
+  <% more = @stage_posts if @stage_posts.present? %>
+  <% if more.any? %>
+    <section class="mat-section mat-more">
+      <h2><%= @stage_posts.present? ? "Дальше на вашей стадии" : "Читать дальше" %></h2>
+      <div class="tk-feed">
+        <% more.each do |post| %><%= ui :material_card, post: post %><% end %>
+      </div>
+    </section>
+  <% end %>
+</article>

@@ -1,0 +1,41 @@
+<section id="feature" class="feature reverse" data-controller="quiz">
+  <div class="feature-copy">
+    <h2><%= @section.title %></h2>
+    <small><%= meta "Тест недели", "8 вопросов", "4 мин" %></small>
+    <p>Восемь продуктов — от лендинга кофейни до маркетплейса. Выберите вилку, а мы покажем, из каких работ и часов она складывается.</p>
+  </div>
+  <div class="panel quiz-sheet" aria-live="polite">
+    <% [
+      ["приложения доставки для сети из 12 пекарен", 2200, "Каталог, сборка заказов, платежи и карта курьеров."],
+      ["лендинга кофейни", 80, "Дизайн, вёрстка, меню и форма обратной связи."],
+      ["интернет-магазина мебели", 620, "Каталог, варианты товара, корзина, расчёт доставки."],
+      ["кабинета поставщика", 320, "Вход, список заказов и обмен документами."],
+      ["бота для записи на занятия", 120, "Расписание, заявки и автоматические напоминания."],
+      ["сайта клиники", 900, "Расписание врачей, слоты приёма, интеграция с медицинской системой."],
+      ["CRM для автосервиса", 1400, "История машин, склад, сметы и расписание мастеров."],
+      ["маркетплейса с личными кабинетами", 3600, "Кабинеты продавца и покупателя, комиссии, возвраты и модерация."]
+    ].each_with_index do |(name, hours, explanation), index| %>
+      <fieldset data-quiz-target="step" <%= "hidden" unless index.zero? %>>
+        <div class="quiz-progress">
+          <small>вопрос <%= index + 1 %> из 8</small>
+          <% 8.times do |n| %>
+            <i class="<%= n == index ? "now" : ("past" if n < index) %>"></i>
+          <% end %>
+        </div>
+        <h2>Сколько стоила разработка <%= name %>?</h2>
+        <small><%= explanation %></small>
+        <% options = index.zero? ? { 0.25 => "0,9–1,2 млн ₽", 0.55 => "2,1–2,8 млн ₽", 1 => "4,1–5,5 млн ₽", 2.5 => "от 10 млн ₽" } : [0.5, 1, 1.8, 3].rotate(index * 3).index_with { |factor| number_with_delimiter((hours * 2000 * factor).round, delimiter: " ") + " ₽" } %>
+        <% options.each do |factor, label| %>
+          <label class="option">
+            <input type="radio" name="choice-<%= index %>" value="<%= factor %>" data-action="quiz#answer">
+            <%= label %>
+          </label>
+        <% end %>
+        <p hidden><strong></strong> Пример оценки: <%= hours %> ч × 2 000 ₽ = <%= number_with_delimiter(hours * 2000, delimiter: " ") %> ₽. Резерв и поддержка считаются отдельно.</p>
+      </fieldset>
+    <% end %>
+    <h2 data-quiz-target="result" hidden></h2>
+    <div class="quiz-art" aria-hidden="true"></div>
+    <button class="tk-button" data-action="quiz#next" data-quiz-target="next" disabled>Следующий вопрос</button>
+  </div>
+</section>

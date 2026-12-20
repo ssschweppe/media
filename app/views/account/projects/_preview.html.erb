@@ -1,0 +1,9 @@
+<div class="project-preview">
+  <small>под такой проект сейчас</small>
+  <h2><%= materials_count(@posts.count) %></h2>
+  <p>Список обновится, пока выбираете тип и стадию.</p>
+  <% if @posts.empty? %><%= link_to "Другие материалы", materials_path(mine: 0, anchor: "feed") %><% end %>
+  <% @posts.limit(3).each do |post| %>
+    <%= link_to material_path(post.rubric.slug, post.slug), data: { turbo_prefetch: false } do %><%= post.title %><%= icon "arrow-up-right" %><% end %>
+  <% end %>
+</div>

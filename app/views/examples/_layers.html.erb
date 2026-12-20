@@ -1,0 +1,85 @@
+<%# «Внутри продукта»: схема магазина этажами (язык схем v3, без орбит), карточка выбранной части, таблица всех частей.
+    Клик по части на схеме или в таблице открывает её карточку (shop_scheme_controller). %>
+<% parts = ExamplesHelper::SHOP_PARTS %>
+<% selected = parts.find { _1[:selected] } %>
+<% what = { "server" => "считает цены, скидки и остатки", "db" => "товары, заказы, клиенты", "hosting" => "где живёт сайт",
+            "backups" => "копия данных раз в сутки", "monitoring" => "сообщает, что сайт упал", "security" => "шифрование и защита форм",
+            "payments" => "карты и СБП", "erp" => "остатки и заказы", "admin" => "товары без программиста" } %>
+<% part_button = ->(part) { tag.button(type: "button", class: "shop-node #{part[:kind]}", id: "node-#{part[:id]}",
+     aria: { pressed: part == selected, controls: "part" },
+     data: { shop_scheme_target: "node", action: "shop-scheme#choose", part: part.except(:floor, :kind, :selected).to_json }) { tag.strong(part[:title]) + tag.small(part[:sub]) } } %>
+<div data-controller="shop-scheme">
+  <section id="scheme" class="mat-section">
+    <%= render "examples/heading", title: "Схема магазина", text: "Сверху — то, что видит покупатель. Ниже — то, что работает под капотом, справа — сторонние сервисы. Нажмите на часть схемы, чтобы открыть её карточку." %>
+    <div class="shop-scheme">
+      <ul class="scheme-legend" aria-label="Обозначения">
+        <li><i class="screen"></i>видит покупатель</li>
+        <li><i class="hood"></i>под капотом</li>
+        <li><i class="service"></i>сторонний сервис</li>
+      </ul>
+      <div class="shop-person"><strong>Покупатель</strong><small>200–500 заказов в день</small></div>
+      <div class="shop-flow"><%= icon "arrow-down" %><small>выбирает и оплачивает</small></div>
+      <div class="shop-body">
+        <div class="shop-hosting">
+          <button type="button" class="shop-hosting-label" data-shop-scheme-target="node" data-action="shop-scheme#choose"
+                  aria-pressed="false" aria-controls="part" id="node-hosting"
+                  data-part="<%= parts.last.except(:floor, :kind, :selected).to_json %>">хостинг: 2–5 тыс. ₽/мес</button>
+          <% [ "что видит покупатель", "под капотом", "надёжность" ].each_with_index do |floor, index| %>
+            <% if index.positive? %><div class="shop-flow inner"><%= icon "arrow-down" %><small><%= [ nil, "заказы, цены, остатки", "копия раз в сутки, проверка каждую минуту" ][index] %></small></div><% end %>
+            <div class="shop-floor">
+              <small><%= floor %></small>
+              <div class="shop-nodes"><% parts.select { _1[:floor] == index && _1[:kind] != "service" }.each do |part| %><%= part_button.(part) %><% end %></div>
+            </div>
+          <% end %>
+        </div>
+        <div class="shop-services">
+          <small>сторонние сервисы</small>
+          <% parts.select { _1[:kind] == "service" }.each do |part| %>
+            <div class="shop-service"><span class="shop-link"><%= icon "arrow-up-right" %><small><%= part[:id] == "payments" ? "оплата" : "остатки и заказы" %></small></span><%= part_button.(part) %></div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+    <a href="#part" class="shop-selection" aria-live="polite">
+      <span data-shop-scheme-target="selection"><%= selected[:title] %></span>
+      <span>К деталям ↓</span>
+    </a>
+  </section>
+
+  <section id="part" class="mat-section" aria-live="polite">
+    <%= render "examples/heading", label: "выбрано на схеме", title: selected[:title], text: selected[:text] %>
+    <div class="mat-split">
+      <div class="part-levels">
+        <fieldset class="segmented" data-shop-scheme-target="levels">
+          <legend>уровень</legend>
+          <% selected[:levels].each_key do |level| %>
+            <label><input type="radio" name="part-level" value="<%= level %>" <%= "checked" if level == "достаточно" %> data-action="shop-scheme#level"><span><%= level %></span></label>
+          <% end %>
+        </fieldset>
+        <%= render "examples/kv", css: "part-kv", rows: selected[:levels]["достаточно"][2] %>
+        <p class="mat-text part-note"><%= selected[:note] %></p>
+      </div>
+      <div class="part-facts">
+        <%= render "examples/facts", css: "single part-level", facts: [ [ "достаточно", selected[:levels]["достаточно"][0], selected[:levels]["достаточно"][1], true ] ] %>
+        <%= render "examples/facts", css: "single part-without", facts: [ [ "если убрать", selected[:without][0], selected[:without][1] ] ] %>
+        <button type="button" class="tk-button" data-action="shop-scheme#add" data-shop-scheme-target="add">Добавить в мою смету</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="parts" class="mat-section">
+    <%= render "examples/heading", title: "Все части и цены", text: "Цены — для магазина на 200–500 заказов в день. Ваши могут отличаться: проверьте смету подрядчика по этому списку." %>
+    <div class="mat-table parts" role="table">
+      <div class="mat-row head" role="row"><span>часть магазина</span><span>минимум</span><span>достаточно</span><span>если убрать</span></div>
+      <% parts.reject { _1[:kind] == "screen" }.sort_by { %w[server db hosting backups monitoring security payments erp admin].index(_1[:id]) }.each do |part| %>
+        <a class="mat-row" role="row" href="#part" data-action="shop-scheme#pick" data-node="node-<%= part[:id] %>">
+          <span><strong><%= part[:title] %></strong><small><%= what[part[:id]] %></small></span>
+          <span><%= part[:levels]["минимум"][0] %></span>
+          <span><%= part[:levels]["достаточно"][0] %></span>
+          <span class="accent"><%= part[:without][0] %></span>
+          <%= icon "arrow-up-right" %>
+        </a>
+      <% end %>
+    </div>
+  </section>
+</div>

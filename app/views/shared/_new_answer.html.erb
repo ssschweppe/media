@@ -1,0 +1,3 @@
+<aside class="account-note">Редакция ответила на ваш вопрос «<%= @new_answer.title %>»
+  <%= link_to "Прочитать ответ", account_question_path(@new_answer), data: { turbo_prefetch: false }, class: "tk-link" %>
+</aside>

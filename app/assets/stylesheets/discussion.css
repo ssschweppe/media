@@ -1,0 +1,87 @@
+@scope (html:has(.tk)) {
+  .tk main > :is(.tk-story,.tk-material):has(+ .discussion) { padding-bottom:0; }
+  .tk main > .tk-story:has(+ .discussion) > .tk-feed:last-child { padding-bottom:0; }
+  .tk .discussion { margin:clamp(32px,3vw,48px) var(--px) 7rem; overflow-wrap:anywhere; }
+  .tk .tk-story + .discussion { margin-inline:3rem; }
+  .discussion :is(#comments,#feedback,.comment) { scroll-margin-top:6rem; }
+  .tk .discussion [hidden] { display:none; }
+  .feedback-row, .discussion-guest, .discussion-empty, .discussion-title > div, .discussion-title nav, .comment-actions, .comment-box > div {
+    display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+  }
+  .feedback-row {
+    padding:20px 24px; border:1px solid var(--steel); border-radius:16px;
+  }
+  .tk .feedback-row p { font:500 22px/28px var(--font-text); margin-right:auto; }
+  .tk .discussion .comment-chip {
+    display:inline-flex; align-items:center; justify-content:center; padding:0 12px; height:30px; min-width:30px;
+    border-radius:99px; border:1px solid var(--line); background:none; color:var(--paper); font:400 14px/18px var(--font-text); white-space:pre;
+  }
+  .tk .discussion .comment-chip[aria-pressed=true], .tk .discussion .comment-chip:hover { background:var(--paper); color:var(--ink); border-color:var(--paper); }
+  .tk .discussion form.button_to { margin:0; padding:0; display:flex; align-items:center; }
+  .tk .discussion #feedback :is(.tk-button,.comment-chip) {
+    box-sizing:border-box; height:44px; min-height:44px; max-height:44px; min-width:44px; padding:0 20px;
+    display:inline-flex; align-items:center; justify-content:center; font:500 16px/20px var(--font-text); gap:8px;
+  }
+  .tk .discussion #feedback .comment-chip:has(svg) { padding:0; width:44px; }
+  .tk .discussion #feedback .tk-icon { width:20px; height:20px; margin:0; }
+  #comments, .discussion-list, .comment, .comment-main, .comment-copy, .comment-replies {
+    display:flex; flex-direction:column; min-width:0;
+  }
+  .tk #comments { margin-top:32px; gap:20px; }
+  @media(min-width:1025px) {
+    .tk #comments > :not(.comment-compose) { max-width:calc((100% - 1.25rem) * 2 / 3); }
+  }
+  .discussion-title > div, .discussion-guest { justify-content:space-between; }
+  .tk .discussion-title h2 { font:500 24px/30px var(--font-text); }
+  .discussion-title nav { gap:8px; }
+  .tk .discussion-guest { padding-block:10px; border-block:1px solid var(--steel); font:400 16px/22px var(--font-text); }
+  .tk .discussion #comments :is(.discussion-guest,.comment-box) .tk-button {
+    box-sizing:border-box; height:44px; min-height:44px; max-height:44px;
+    font:500 15px/20px var(--font-text); padding:0 20px;
+  }
+  .tk .comment-box { margin:0; }
+  .tk .comment-box textarea {
+    color:var(--paper); display:block; width:100%; border:0; border-bottom:1px solid var(--line);
+    border-radius:0; outline:0; background:transparent; padding:8px 0; resize:none; min-height:40px;
+    max-height:14rem; field-sizing:content; font:400 16px/23px var(--font-text);
+  }
+  .tk .comment-box textarea:focus { border-color:var(--paper); }
+  .tk .comment-box textarea::placeholder { color:#aaa; }
+  .tk .comment-box > div { display:none; justify-content:end; gap:12px; padding-top:8px; }
+  .tk .comment-box:focus-within > div, .tk .comment-box:has(textarea:not(:placeholder-shown)) > div { display:flex; }
+  .tk .comment-box button:disabled { opacity:.4; cursor:default; }
+  .tk .discussion .comment-head, .tk .discussion .comment-box small, .tk .discussion .muted { color:#999; }
+  .tk .discussion .comment-box .failed { color:var(--error); }
+  .discussion-list { gap:24px; }
+  .comment { gap:14px; margin:0; }
+  .comment-main { gap:10px; }
+  .comment-copy { gap:6px; }
+  .tk .discussion .comment-head { display:flex; align-items:center; flex-wrap:wrap; gap:4px; font:400 13px/18px var(--font-mono); }
+  .comment-head span { color:var(--paper); }
+  .tk .discussion .comment-copy p { margin:0; white-space:pre-wrap; font:400 15px/22px var(--font-text); }
+  .comment-actions, .tk .discussion .tk-link { font:600 14px/18px var(--font-text); }
+  .tk .discussion .comment-actions button:not(.comment-chip) { background:none; padding:0; color:inherit; border:0; }
+  .tk .discussion .comment-actions button:not(.comment-chip):hover, .tk .discussion .tk-link, .comment-head span.editor { color:var(--accent); }
+  .comment-replies { padding-left:20px; gap:16px; border-left:1px solid var(--steel); }
+  .discussion-empty { border:1px dashed var(--steel); border-radius:16px; padding:16px 24px; gap:24px; }
+  .discussion-empty img { width:min(8rem,100%); }
+  .discussion-empty div { flex:1 1 16rem; }
+  .tk .discussion-empty h3 { font:500 20px/26px var(--font-text); margin-bottom:6px; }
+  .tk .discussion-empty p { font:400 15px/22px var(--font-text); }
+  @media(max-width:1024px) {
+    .tk .tk-story + .discussion { margin-inline:1rem; }
+    .feedback-row { gap:8px; padding:16px; }
+    .tk .feedback-row p { font-size:18px; }
+    .tk .discussion #feedback :is(.tk-button,.comment-chip) { padding-inline:14px; font-size:15px; }
+  }
+  @media(max-width:767px) {
+    .tk .discussion { margin-bottom:64px; }
+    .tk .feedback-row p { width:100%; margin-bottom:4px; }
+    .tk .discussion #feedback .tk-button { width:100%; }
+    .tk .discussion-title h2 { font-size:22px; line-height:28px; }
+    .discussion-title .comment-chip span { display:none; }
+    .discussion-title .comment-chip { text-transform:capitalize; }
+    .comment-replies { padding-left:14px; }
+    .tk .discussion .comment-actions { gap:8px 12px; }
+  }
+}

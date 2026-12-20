@@ -29,12 +29,16 @@ class ApiTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
-  test "те же чек-листы есть на сайте" do
+  test "на сайте раздел инструментов пока заглушка, чек-листы только в API" do
     get "/checklists"
-    assert_select ".choice-list li", 2
+    assert_select "h1", "Инструменты"
+    assert_select ".tk-tool button[disabled]", 2
 
     get "/checklists/shop"
-    assert_select ".checklist li", 2
+    assert_redirected_to "/checklists"
+
+    get "/comparison"
+    assert_redirected_to "/checklists"
   end
 
   test "CORS разрешён мини-приложению и не разрешён чужим" do

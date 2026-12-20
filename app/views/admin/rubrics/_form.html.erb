@@ -9,6 +9,9 @@
   <div class="form-field">
     <%= form.label :slug %>
     <%= form.text_field :slug %>
+    <% if rubric.persisted? && (rubric.posts.exists? || UiHelper::SECTIONS.key?(rubric.slug)) %>
+      <p class="hint">Смена адреса затронет ссылки на материалы. Для нового адреса потребуется настроить страницу рубрики.</p>
+    <% end %>
     <p class="hint">Часть адреса: строчная латиница, цифры и дефисы, например <code>goszakaz-pod-lupoj</code></p>
   </div>
 

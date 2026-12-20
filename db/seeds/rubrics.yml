@@ -15,3 +15,18 @@
   slug: goszakaz-pod-lupoj
   description: "Разбираем техзадания и контракты на сайты из открытых госзакупок."
   position: 3
+
+- name: "Сколько стоило бы"
+  slug: skolko-stoilo-by
+  description: "Разбираем знакомые сервисы и оцениваем часы разработки."
+  position: 2
+
+- name: "Внутри продукта"
+  slug: vnutri-produkta
+  description: "Показываем, что происходит за каждым экраном приложения."
+  position: 4
+
+- name: "Тесты"
+  slug: testy
+  description: "Проверьте, как вы читаете сметы и технические задания."
+  position: 5

@@ -1,0 +1,23 @@
+<% type = local_assigns.fetch(:type, :text) %>
+<% id = f.field_id(field) %>
+<% error = local_assigns[:error] || f.object&.errors&.[](field)&.first %>
+<% message = error || local_assigns[:hint] %>
+<% options = local_assigns.fetch(:options, {}).merge(id: id, placeholder: " ", aria: { invalid: error.present?, describedby: "#{id}_hint" }) %>
+<div class="tk-field <%= 'secret' if type == :password %>" data-controller="field">
+  <%= f.public_send(:"#{type}_field", field, **options) %>
+  <%= f.label field, label, for: id %>
+  <% if local_assigns[:stepper] %>
+    <div class="budget-stepper">
+      <% { up: "Увеличить", down: "Уменьшить" }.each do |direction, action| %>
+        <button type="button" aria-label="<%= action %> бюджет «<%= label %>»" aria-controls="<%= id %>"
+                data-action="project#step" data-project-direction-param="<%= direction %>">
+          <%= icon "chevron-down" %>
+        </button>
+      <% end %>
+    </div>
+  <% end %>
+  <% if type == :password %>
+    <button type="button" hidden data-field-target="toggle" data-action="field#toggle" aria-controls="<%= id %>">Показать</button>
+  <% end %>
+  <span class="field-hint" id="<%= id %>_hint"><%= message %></span>
+</div>

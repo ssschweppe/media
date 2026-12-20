@@ -1,0 +1,7 @@
+<%= material_card_link post, class: class_names("tk-card", strike: post.rubric.slug == "chto-by-my-vykinuli") do %>
+  <div class="tk-cover <%= "orange" if %w[security monthly backups].include?(post.slug) %>"><%= material_image(post) %></div>
+  <small>■ <%= post.rubric.name %></small>
+  <h3><%= post.title %></h3>
+  <p><%= post.lead %></p>
+  <small><%= meta post.kind_name.downcase, "#{(post.body.split.size / 180.0).ceil} мин" %></small>
+<% end %>

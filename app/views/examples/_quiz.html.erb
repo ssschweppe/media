@@ -1,0 +1,69 @@
+<%# «Тесты»: 7 заказов, на каждый — 4 вилки. Ответ открывает разбор, в конце — результат (guess_controller). %>
+<% quiz = ExamplesHelper::QUIZ %>
+<div data-controller="guess" data-guess-total-value="<%= quiz.size %>">
+  <section id="rules" class="mat-section">
+    <%= render "examples/heading", title: "Как играть" %>
+    <div class="mat-split">
+      <div class="mat-text">
+        <p>Семь заказов из открытых источников: госзакупки, отчёты компаний, интервью. На каждый — четыре вилки цены. После ответа покажем, сколько заплатили на самом деле, и разложим сумму на части.</p>
+        <p>Результат — сколько раз вы угадали и в какую сторону ошибаетесь чаще. Им можно поделиться: ответы в ссылку не попадают.</p>
+      </div>
+      <%= render "examples/kv", rows: [ [ "вопросов", quiz.size ], [ "время", "около 6 минут" ], [ "источники", "ЕИС, отчёты компаний" ], [ "регистрация", "не нужна" ] ] %>
+    </div>
+  </section>
+
+  <section id="question" class="mat-section guess-stage" aria-label="Тест">
+    <div class="guess-pages">
+      <% quiz.each_with_index do |item, index| %>
+        <div class="quiz-step" data-guess-target="question" data-correct="<%= item[:answer] %>" <%= "inert" unless index.zero? %>>
+          <%= render "examples/heading", label: "вопрос #{index + 1} из #{quiz.size}", title: item[:title], text: item[:text] %>
+          <div class="mat-split">
+            <fieldset class="quiz-options">
+              <legend class="visually-hidden">Сколько заплатили</legend>
+              <% item[:options].each_with_index do |(range, hint), option| %>
+                <label class="quiz-option">
+                  <input type="radio" name="answer-<%= index %>" value="<%= option %>" data-action="guess#choose">
+                  <strong><%= range %></strong><small><%= hint %></small>
+                </label>
+              <% end %>
+            </fieldset>
+            <div class="guess-context">
+              <div class="guess-facts"><%= render "examples/kv", rows: [ [ "заказчик", item[:customer] ], *item[:facts] ] %></div>
+              <div class="guess-verdict" inert>
+                <strong data-verdict></strong>
+                <p>Заплатили <%= item[:paid] %></p>
+                <p><%= item[:lead] %></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% end %>
+      <div id="result" data-guess-target="result" inert>
+        <%= render "examples/heading", title: "Ваш результат" %>
+        <div class="mat-split quiz-result">
+          <%= render "examples/facts", css: "single", facts: [ [ "угадано", tag.span("0 из #{quiz.size}", data: { guess_target: "score" }), "Средний результат читателей — 3 из #{quiz.size}", true ] ] %>
+          <div class="quiz-result-text">
+            <p class="mat-text" data-guess-target="summary">Ответьте на все <%= quiz.size %> вопросов — здесь появится результат и то, в какую сторону вы ошибаетесь чаще.</p>
+            <div class="mat-buttons">
+              <button type="button" class="tk-button" data-controller="share" data-action="share#share" data-share-title-value="Угадай, сколько стоило бы: 7 реальных заказов">Поделиться результатом</button>
+              <button type="button" class="tk-button outlined" data-action="guess#restart">Пройти ещё раз</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="guess-controls" data-guess-target="controls">
+      <div class="mat-progress quiz-bar"><i data-guess-target="bar"></i></div>
+      <button type="button" class="tk-button" data-guess-target="action" data-action="guess#advance" disabled>Проверить ответ</button>
+      <span role="status" class="visually-hidden" data-guess-target="status"></span>
+    </div>
+    <% quiz.each_with_index do |item, index| %>
+      <details class="quiz-breakdown" data-guess-target="answer" hidden>
+        <summary>Из чего сложилась сумма</summary>
+        <p><%= item[:paid_note] %></p>
+        <%= render "examples/table", head: [ "из чего сложилась сумма", "размер", "часы", "оценка, ₽", "доля" ], rows: item[:rows].map { _1 + [ nil ] }, total: item[:total] + [ "" ] %>
+        <%= render "examples/sources", sources: [ item[:source] ] %>
+      </details>
+    <% end %>
+  </section>
+</div>

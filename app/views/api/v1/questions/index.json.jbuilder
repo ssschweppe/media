@@ -1,5 +1,6 @@
 json.questions @questions do |question|
-  json.extract! question, :title, :slug
+  json.title question.question_detail&.public_title.presence || question.title
+  json.slug question.slug
   json.published_at question.published_at&.iso8601
   json.category question.category&.name
   json.stage Post::STAGES[question.question_detail&.stage]

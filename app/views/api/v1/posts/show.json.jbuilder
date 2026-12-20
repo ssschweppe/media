@@ -1,6 +1,6 @@
 json.partial! "api/v1/posts/post", post: @post
 json.body_html markdown(@post.body)
-json.next_posts @post.linked_posts.published, :title, :slug
+json.next_posts @post.linked_posts.published.materials, :title, :slug
 json.comments @comments do |comment|
   next if comment.hidden?
 

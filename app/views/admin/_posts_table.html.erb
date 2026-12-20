@@ -1,5 +1,5 @@
 <% if posts.any? %>
-  <table class="admin-table">
+  <table class="admin-table admin-stack">
     <thead>
       <tr>
         <th>Заголовок</th>
@@ -14,15 +14,19 @@
       <% posts.each do |post| %>
         <tr>
           <td>
-            <%= link_to post.title, admin_post_path(post) %><br>
+            <%= link_to post.title, post.question? ? admin_question_path(post) : admin_post_path(post) %><br>
             <code class="hint"><%= post.slug %></code>
           </td>
-          <td><%= post.rubric&.name || "—" %></td>
-          <td><%= post.category&.name || "—" %></td>
+          <td data-label="Рубрика"><%= post.rubric&.name || "—" %></td>
+          <td data-label="Категория"><%= post.category&.name || "—" %></td>
           <td><%= render "admin/post_status", post: post %></td>
-          <td><%= post.published_at ? l(post.published_at) : "—" %></td>
+          <td data-label="Опубликован"><%= post.published_at ? l(post.published_at) : "—" %></td>
           <td class="admin-actions">
-            <%= link_to "Изменить", edit_admin_post_path(post) %>
+            <% if post.question? %>
+              <%= link_to "К вопросу", admin_question_path(post) %>
+            <% else %>
+              <%= link_to "Изменить", edit_admin_post_path(post) %>
+            <% end %>
             <%= button_to "Удалить", admin_post_path(post), method: :delete, class: "link-button link-danger",
                           form: { data: { turbo_confirm: "Удалить пост «#{post.title}»?" } } %>
           </td>

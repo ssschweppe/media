@@ -1,0 +1,13 @@
+<section id="tools">
+  <header>
+    <small>■ <%= @variant == "quiz" ? "после теста" : "инструменты" %></small>
+    <h2>Инструменты для вашего проекта</h2>
+    <p>Готовим проверку сметы и сравнение цен.</p>
+  </header>
+  <div class="tool-pair">
+    <% unless @variant == "lens" %>
+      <%= ui :tool_card, title: "Сравнение цен", text: "Покажет, как цена соотносится с похожими проектами.", illustration: "Compare", href: comparison_path, label: "Сравнить цену" %>
+    <% end %>
+    <%= ui :tool_card, title: "Проверка сметы", text: "Поможет найти лишние и пропущенные пункты в смете подрядчика.", illustration: "Check", href: checklists_path, label: "Проверить смету" %>
+  </div>
+</section>

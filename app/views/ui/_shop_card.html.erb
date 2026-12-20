@@ -1,0 +1,6 @@
+<%= link_to material_path(post.rubric.slug, post.slug), data: { turbo_prefetch: false }, class: "panel tk-shop" do %>
+  <small>■ Схема</small>
+  <%= illustration "Shop" %>
+  <h3><%= post.title %></h3>
+  <p><%= post.lead %></p>
+<% end %>

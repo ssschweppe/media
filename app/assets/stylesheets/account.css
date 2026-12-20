@@ -1,0 +1,459 @@
+@scope (html:has(.tk)) {
+  .tk { --error:#ff6b6b; --disabled:#c0c0c0; }
+  .tk-field { position:relative; min-width:0; width:100%; }
+  .tk-field input {
+    width:100%; height:4rem; border:1px solid var(--line); border-radius:6.25rem;
+    background:var(--ink); color:var(--paper); caret-color:var(--accent);
+    padding:1.625rem 1.75rem .625rem; font:400 1rem/1.5rem var(--font-text);
+  }
+  .tk-field.secret input { padding-right:8rem; }
+  .tk-field input:hover { border-color:var(--paper); }
+  .tk-field input:focus { border-color:var(--paper); outline:1px solid var(--paper); outline-offset:-2px; box-shadow:inset 0 0 0 1px var(--paper); }
+  .tk-field input[aria-invalid=true] { border-color:var(--error); box-shadow:inset 0 0 0 1px var(--error); }
+  .tk-field input:disabled { border-color:var(--disabled); color:var(--disabled); }
+  .tk-field label {
+    position:absolute; left:1.8125rem; top:1.25rem; margin:0; pointer-events:none;
+    color:var(--line); font:400 1rem/1.5rem var(--font-text);
+    transform-origin:left top; transition:transform .15s ease-out;
+  }
+  .tk-field input:is(:focus,:not(:placeholder-shown),:autofill, [aria-invalid=true]) ~ label {
+    transform:translateY(-.625rem) scale(.875);
+  }
+  .tk-field input:disabled ~ label { color:var(--disabled); }
+  .tk-field button {
+    position:absolute; top:0; right:1.75rem; height:4rem; padding:0;
+    background:transparent; color:var(--paper); border:none; font:600 1rem var(--font-text); cursor:pointer;
+  }
+  .tk-field button:hover { color:var(--accent); }
+  .field-hint { display:block; font:.875rem/1.25rem var(--font-text); color:var(--line); min-height:1.25rem; }
+  .field-hint:not(:empty) { padding-top:.5rem; }
+  .tk-field:has([aria-invalid=true]) .field-hint,.tk .tk-error { color:var(--error); }
+  .tk .tk-checkbox { display:flex; align-items:flex-start; gap:.75rem; font:.875rem/1.25rem var(--font-text); cursor:pointer; }
+  .tk-checkbox input[type=checkbox] {
+    flex:none; appearance:none; width:1.25rem; height:1.25rem; margin:0; border:2px solid var(--line);
+    border-radius:.25rem; cursor:pointer; display:grid; place-content:center;
+  }
+  .tk-checkbox input:checked { background:var(--accent); border-color:var(--accent); }
+  .tk-checkbox input:checked::after {
+    content:""; width:.625rem; height:.3125rem; border:solid var(--ink); border-width:0 0 2px 2px;
+    transform:translateY(-1px) rotate(-45deg);
+  }
+  .tk button.tk-button { cursor:pointer; }
+  .tk .tk-button:disabled { cursor:default; opacity:.55; }
+  @media (max-width:1024px) {
+    .tk-field input { font-size:16px; }
+  }
+  .auth-stage { min-height:calc(100svh - var(--nav-h)); padding:2.5rem 0 6rem 3rem; display:grid; grid-template-columns:40rem minmax(0,1fr); gap:2.5rem; align-items:center; }
+  .auth-stage small { display:block; color:var(--line); margin-bottom:1.5rem; }
+  .auth-stage .account-lead { margin:1.5rem 0 2rem; font:400 1.5rem/2rem var(--font-text); }
+  .auth-panel { padding:2rem; border-radius:1rem; background:var(--panel); }
+  .auth-stage .auth-help { margin-top:1rem; }
+  .auth-help a { text-decoration:underline; }
+  .auth-panel > :not(.tk-field,[type=hidden]) + :not([type=hidden]) { margin-top:1.25rem; }
+  .auth-panel > .tk-field:has(.field-hint:not(:empty)) ~ .tk-checkbox { margin-top:1.25rem; }
+  .auth-panel .tk-button { width:100%; }
+  .auth-panel a { text-decoration:underline; text-underline-offset:.15em; color:var(--paper); }
+  .auth-panel > p:not(.tk-error) { color:var(--line); }
+  .auth-scene .tk-ill { width:100%; height:auto; }
+  .auth-scene :is(.eyes,.door,.cat,.card-project,.card-bookmark,.card-answer) { transform-box:fill-box; transform-origin:center; }
+  .auth-scene .door { transform-origin:left; }
+  .auth-stage:has(#user_nickname:not(:placeholder-shown)) .card-answer { opacity:0; }
+  .auth-scene .new-project { display:none; }
+  .auth-stage:has(#user_nickname:not(:placeholder-shown)) .new-project { display:block; }
+  @keyframes draw-floor { from { stroke-dasharray:3800; stroke-dashoffset:3800; } to { stroke-dasharray:3800; stroke-dashoffset:0; } }
+  /* Горизонт y=420, общий сход верхней и нижней кромок на x=1460.
+     Движение задаёт только проекция контура, без второй трансформации SVG. */
+  @keyframes enter-room {
+    from { d:path("M650 150L350 150L350 690L650 690Z"); }
+    45% { d:path("M650 150L651 213L651 627L650 690Z"); }
+    to { d:path("M650 150L812 204L812 636L650 690Z"); }
+  }
+  @keyframes enter-knob { from { cx:390px; } 45% { cx:651px; } to { cx:788px; } }
+  @keyframes light-room { from { fill:var(--ink); } }
+  @keyframes rise-cat { from { transform:translateY(40px); opacity:0; } }
+  @keyframes float-card { 0%,100% { translate:0 -6px; } 50% { translate:0 6px; } }
+  @keyframes spread-card { from { transform:translate(var(--x),var(--y)) scale(.6); opacity:0; } }
+  @keyframes blink-cat { 0%,96%,100% { transform:scaleY(1); } 98% { transform:scaleY(.1); } }
+  @keyframes shake-door { 25% { rotate:2deg; } 75% { rotate:-2deg; } }
+  .auth-stage:not(.with-error) .brows { display:none; }
+  @keyframes rays { from { stroke-dashoffset:4; } to { stroke-dashoffset:-176; } }
+  @media (prefers-reduced-motion:no-preference) {
+    .auth-scene .floor { animation:draw-floor .6s ease-out; }
+    .auth-scene .door-panel { animation:enter-room .7s ease-out; transition:d .25s ease-out; }
+    .auth-scene .door-knob { animation:enter-knob .7s ease-out; transition:cx .25s ease-out; }
+    .auth-scene .room { animation:light-room .7s ease-out; }
+    .auth-scene .cat { animation:rise-cat .5s .3s both; }
+    .auth-scene .card-project { --x:300px; --y:100px; --delay:.4s; --period:4s; }
+    .auth-scene .card-bookmark { --x:-350px; --y:160px; --delay:.52s; --period:5s; }
+    .auth-scene .card-answer { --x:340px; --y:-100px; --delay:.64s; --period:6s; }
+    .auth-scene :is(.card-project,.card-bookmark,.card-answer) { animation:spread-card .55s var(--delay) both; }
+    .auth-stage.with-error .door { animation:shake-door .22s 2; }
+    .auth-stage:has(form[aria-busy]) .door-panel { animation:none; d:path("M650 150L904 184L904 656L650 690Z"); }
+    .auth-stage:has(form[aria-busy]) .door-knob { animation:none; cx:868px; }
+    .auth-stage:has(input[type=email]:focus) .eyes { translate:-4px; }
+    .auth-stage:has(.secret input:focus) .eyes { animation:none; transform:scaleY(.1); }
+  }
+  @media(min-width:768px) and (prefers-reduced-motion:no-preference) {
+    .auth-scene :is(.card-project,.card-bookmark,.card-answer) { animation:spread-card .55s var(--delay) both, float-card var(--period) calc(.55s + var(--delay)) ease-in-out infinite; }
+    .auth-scene .eyes { animation:blink-cat 6s infinite; }
+    .auth-scene .rays { animation:rays 12s linear infinite; }
+  }
+  @media(max-width:1024px) {
+    .auth-stage { grid-template-columns:1fr; padding:2.5rem 1rem; }
+    .tk .auth-stage h1 { font-size:2.25rem; line-height:2.5rem; }
+    .account-lead { font-size:1.125rem; line-height:1.5rem; }
+    .auth-stage .auth-scene svg { height:280px; }
+    .auth-panel { padding:1.25rem; }
+    .auth-panel .tk-button { height:4rem; }
+  }
+}
+
+@scope (html:has(.tk)) {
+  .account { padding:4rem 3rem 0; overflow-wrap:anywhere; }
+  .account-head { margin-bottom:4rem; }
+  .account-head small,.account>small,.account-box:not(.primary) small { display:block; color:var(--line); }
+  .account .account-row { display:flex; justify-content:space-between; gap:1rem; align-items:baseline; margin:1rem 0 1.5rem; }
+  .account-row .tk-link,.account .account-action { flex:none; }
+  .account-action { background:none; border:0; padding:.75rem 1rem; color:inherit; cursor:pointer; font:600 1rem/1.25rem var(--font-text); }
+  .account .account-action:hover { color:var(--accent); }
+  .account-tabs,.account-actions { display:flex; align-items:center; gap:.75rem; }
+  .account-tabs { overflow-x:auto; scrollbar-width:none; padding:.25rem; margin:-.25rem; }
+  .account-tabs>* { flex:none; }
+  .account-actions { flex-wrap:wrap; }
+  .account-actions .tk-button { gap:.75rem; }
+  .account-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1.25rem; margin-top:1.25rem; }
+  .account-grid+small,.account-welcome+small { margin-top:2.5rem; }
+  .account-box,.account-welcome,.project-form,.project-preview,.account-note,.project-add { border-radius:1rem; padding:2rem; }
+  .account-box { display:flex; flex-direction:column; gap:1.25rem; background:var(--panel); }
+  .account-box p,.project-add p,.account-note p { color:var(--disabled); }
+  .account-box ul { list-style:square; margin:0; padding-left:1.125rem; line-height:1.875rem; }
+  .account-box .account-actions,.account-box .tk-link { margin-top:auto; align-self:flex-start; }
+  .account-box.primary,.project-preview { color:var(--ink); background:var(--accent); }
+  .account-box.primary p { color:inherit; }
+  .tk .account a.tk-button.dark { margin-top:0; }
+  .tk .account .account-welcome a.tk-button.dark { padding-inline:2.5rem; }
+  @media(min-width:768px) { .tk .account a.tk-button.dark { width:auto; } }
+  .tk .account :is(.account-box.primary, .account-welcome) a.tk-button.dark:not(:hover) { color:var(--paper); border-color:var(--ink); background:var(--ink); }
+  .tk .account :is(.account-box.primary, .account-welcome) a.tk-button.dark:hover { color:var(--ink); background:var(--paper); }
+  .project-add { display:grid; place-items:center; gap:.75rem; height:max-content; text-align:center; border:1px dashed var(--line); }
+  .project-add:hover { border-color:var(--accent); }
+  .project-add .tk-icon { width:2rem; height:2rem; }
+  .account-welcome { background:var(--paper); color:var(--ink); padding:3rem; display:flex; justify-content:space-between; align-items:center; }
+  .tk .account-welcome p { margin:.75rem 0 1.25rem; max-width:40rem; }
+  .account-welcome .tk-ill { width:17.0625rem; height:15.1875rem; max-width:100%; }
+  .account>h1 { margin:1.25rem 0 2.5rem; }
+  .account-columns { display:grid; grid-template-columns:minmax(0,2.038fr) minmax(0,1fr); gap:1.25rem; }
+  .project-form { background:var(--panel); padding:2.5rem; display:grid; gap:2rem; }
+  .project-form fieldset { min-width:0; margin:0; padding:0; border:none; }
+  .project-form legend { padding:0; margin-bottom:.75rem; color:var(--line); font:.875rem/1rem ibm-plex-mono; }
+  .project-form .tk-field:has(.field-hint:empty) .field-hint { display:none; }
+  .project-choice { position:relative; }
+  .project-choice input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+  .project-choice span { display:inline-flex; border:1px solid var(--line); border-radius:3rem; padding:.5625rem 1.25rem; }
+  .project-choice input:checked+span { color:var(--ink); background:var(--paper); }
+  .project-choice input:focus-visible+span { outline:2px solid var(--accent); outline-offset:2px; }
+  .budget-fields { display:grid; grid-template-columns:1fr 1fr auto; align-items:center; gap:.75rem; }
+  .project-preview h2 { margin:.75rem 0; }
+  .project-preview p { margin-bottom:2rem; }
+  .project-preview a { display:flex; align-items:center; justify-content:space-between; gap:1rem; border-top:1px solid; padding:1rem 0; }
+  .project-preview a:last-child { border-bottom:1px solid; }
+  .tk .project-preview a:hover { color:var(--paper); }
+  .project-preview .tk-icon { flex:none; }
+  .account-note { margin-top:1.25rem; border:1px solid var(--steel); }
+  .account-note p { margin-top:.5rem; font:.875rem/1.25rem var(--font-text); }
+  .account .danger { color:var(--error); }
+  @media(max-width:1024px) {
+    .account { padding:2rem 1rem 0; }
+    .account :is(.account-grid,.account-columns,.budget-fields) { grid-template-columns:minmax(0,1fr); }
+    .account :is(.account-box,.account-welcome,.project-form,.project-preview,.account-note) { padding:1.25rem; }
+    .account .account-row,.account .account-welcome { flex-wrap:wrap; }
+    .account .account-actions>* , .account .tk-button { width:100%; text-align:center; }
+    .tk .account h1 { font:600 36px/40px var(--font-text); }
+    .tk .account h2 { font:500 28px/32px var(--font-text); }
+    .account .account-head { margin-bottom:2rem; }
+  }
+}
+
+@scope (html:has(.tk)) {
+  .tk .account .account-box .tk-button:is(.small, .outlined) { height:2.75rem; padding:0 1.5rem; gap:.5rem; }
+  .account .project-choice span { padding:.5625rem 1.125rem; font-weight:500; }
+  .account-columns > *, .project-form > * { min-width:0; }
+  .account-empty,.question-row { border-radius:1rem; display:flex; align-items:center; justify-content:space-between; gap:2rem; }
+  .account-empty { border:1px dashed var(--line); padding:2rem 3rem; }
+  .account-empty p,.question-row p,.profile-row p,.account-delete p { margin:.75rem 0; color:var(--disabled); }
+  .question-row { background:var(--panel); margin-bottom:.75rem; padding:1.75rem 2rem; }
+  .question-row .tk-button { flex:none; }
+  .question-row .answered { color:var(--accent); }
+  .question-row h3 { margin-top:.5rem; font:500 1.5rem/2rem var(--font-text); }
+  .profile-row { display:grid; align-items:center; grid-template-columns:15rem minmax(0,1fr) auto; gap:1.25rem; border-top:1px solid var(--steel); padding:1.5rem 0; }
+  .profile-row > span,.profile-row p { color:var(--line); }
+  .profile-row p { font:.875rem/1.25rem var(--font-text); margin:.25rem 0 0; }
+  .profile-row > form:not([data-controller]) { grid-column:2/-1; }
+  .profile-row + h3 { margin-top:4rem; }
+  .account-columns h3 { margin-bottom:1rem; }
+  .account-delete { margin-top:4rem; padding:2rem; border:1px solid var(--error); border-radius:1rem; }
+  .profile-sample { align-self:start; }
+  .filters-saved .tk-chip { font:.875rem/1.25rem var(--font-text); height:2rem; padding:0 .875rem; }
+  @media(max-width:1024px) {
+    .account-empty,.question-row { flex-direction:column; align-items:flex-start; padding:1.25rem; }
+    .profile-row { display:flex; flex-direction:column; align-items:stretch; gap:.5rem; }
+    .profile-row .account-action { text-align:left; padding-left:0; }
+    .account-row .account-tabs { max-width:100%; }
+  }
+}
+
+@scope (html:has(.tk)) {
+  .tk .tk-project-pill .project-caption small { display:block; overflow:hidden; white-space:nowrap; max-width:min(12rem,47vw); text-overflow:ellipsis; font:400 .8125rem/1rem var(--font-text); }
+  .tk .pick-cta { display:flex; flex-direction:column; align-items:flex-start; justify-content:space-between; gap:1.5rem; padding:1.5rem; }
+  .tk .pick-cta .tk-button { max-width:100%; white-space:normal; }
+  .tk #project .pick-reason { margin-top:.75rem; font-size:1rem; color:var(--accent); }
+  .tk #project h2, .tk #project details { overflow-wrap:anywhere; }
+  .tk #project summary { cursor:pointer; }
+}
+
+@scope (html:has(.tk)) {
+  @media(min-width:768px) and (max-height:1100px) {
+    .tk .auth-stage { padding-block:clamp(10px,calc(9vh - 50px),38px) 5rem; align-items:start; }
+    .tk .auth-stage h1 { font:500 clamp(36px,calc(8vh - 12px),64px)/1.06 var(--font-text); }
+    .tk .auth-stage small { margin-bottom:clamp(6px,1.25vh,12px); }
+    .tk .auth-stage .account-lead { font:400 clamp(16px,2.45vh,22px)/1.35 var(--font-text); margin:1vh 0 1.75vh; }
+    .tk .auth-scene { align-self:start; }
+    .tk .auth-stage .auth-scene svg { max-height:calc(100svh - var(--nav-h) - 3.5rem); }
+    .tk .auth-stage .auth-panel { padding:clamp(16px,3vh,28px); display:grid; gap:clamp(8px,1.45vh,16px); }
+    .tk .auth-stage .auth-panel > *, .tk .auth-stage form.auth-panel > label.tk-checkbox { margin:0; }
+    .tk .auth-panel .tk-field input, .tk .auth-panel .tk-field button, .tk .auth-panel .tk-button { height:clamp(50px,7.5vh,64px); }
+    .tk .auth-panel .tk-field input { font-size:16px; line-height:22px; padding-block:21px 5px; }
+    .tk .auth-panel .tk-field label { font-size:16px; line-height:22px; top:calc((clamp(50px,7.5vh,64px) - 22px) / 2); }
+    .tk .auth-panel .field-hint:empty { display:none; }
+    .tk .auth-panel .field-hint:not(:empty) { padding-top:4px; font-size:14px; line-height:18px; min-height:0; }
+    .tk .auth-panel .tk-checkbox { font:400 14px/20px var(--font-text); }
+    .tk .auth-panel > p, .tk .auth-stage .auth-help { font:400 15px/20px var(--font-text); }
+    .tk .auth-panel .tk-button { padding-block:0; font-size:16px; }
+  }
+  @media(min-width:768px) and (max-height:700px) {
+    .tk .auth-stage { grid-template-columns:minmax(510px, min(54vw,720px)) minmax(0,1fr); padding-block-start:8px; gap:1.5rem; }
+    .tk .auth-stage .auth-panel { gap:8px; padding:14px 18px; }
+    .tk .auth-stage .auth-scene svg { max-height:calc(100svh - var(--nav-h) - 1rem); }
+  }
+}
+
+@scope (html:has(.tk)) {
+  @media(max-width:767px) {
+    .tk .auth-stage { padding-block-start:20px; gap:28px; }
+    .tk .auth-stage small { margin-bottom:12px; }
+    .tk .auth-stage .account-lead { font:400 18px/25px var(--font-text); margin:12px 0 18px; }
+    .tk .auth-panel { display:grid; grid-template-columns:minmax(0,1fr); gap:14px; padding:18px; }
+    .tk .auth-stage .auth-panel > *, .tk .auth-stage form.auth-panel > label.tk-checkbox { margin:0; }
+    .tk .auth-panel .field-hint:empty { display:none; }
+    .tk .auth-panel .field-hint:not(:empty) { padding-top:5px; }
+    .tk .auth-panel .tk-checkbox { font:400 14px/20px var(--font-text); }
+  }
+}
+
+@scope (html:has(.tk)) {
+  .tk .tk-toasts {
+    position:fixed; z-index:150; top:calc(var(--nav-h) + 8px); right:var(--px);
+    width:max-content; max-width:min(25rem,calc(100vw - 2 * var(--px))); display:grid; gap:8px; pointer-events:none;
+  }
+  .tk .tk-toast {
+    display:flex; gap:10px; align-items:center; max-width:100%; padding:4px 6px 4px 18px;
+    background:var(--panel); color:var(--paper); border:1px solid var(--steel); border-radius:16px;
+    font:500 15px/21px var(--font-text); overflow-wrap:anywhere; box-shadow:0 8px 24px #0004;
+  }
+  .tk .tk-toast::before { content:""; width:8px; height:8px; flex:none; background:var(--accent); }
+  .tk .tk-toast-alert { border-color:var(--error); }
+  .tk .tk-toast button { flex:none; width:40px; height:40px; display:grid; place-items:center; padding:0; margin-left:auto;
+    border:none; border-radius:50%; background:transparent; font:400 26px/1 var(--font-text); color:inherit; pointer-events:auto; }
+  .tk .tk-toast button:hover { color:var(--accent); }
+  .tk .question-page {
+    width:min(740px,calc(100% - 2 * var(--px))); margin:0 auto; padding:clamp(12px,4vh,48px) 0 72px; min-height:calc(100svh - var(--nav-h));
+  }
+  .tk .question-page > a { font:500 16px/20px var(--font-text); }
+  .tk .question-page h1 { font:500 clamp(36px,5.5vh,56px)/1.1 var(--font-text); margin:12px 0 24px; }
+  .tk .question-form { display:grid; grid-template-columns:minmax(0,1fr); gap:18px; border-radius:16px; padding:28px; background:var(--panel); }
+  .tk .question-form > label { display:grid; gap:6px; margin:0; font:500 15px/20px var(--font-text); }
+  .tk .question-form .field-hint:empty { display:none; }
+  .tk .question-form :is(select,textarea,.tk-field input) {
+    display:block; width:100%; min-width:0; color:var(--paper); background:var(--ink); border:1px solid var(--line);
+    border-radius:16px; font:400 16px/22px var(--font-text); box-sizing:border-box;
+  }
+  .tk .question-form select { height:52px; }
+  .tk .tk-select { position:relative; display:block; min-width:0; }
+  .tk .tk-select select {
+    width:100%; appearance:none; padding:0 52px 0 20px; text-overflow:ellipsis; cursor:pointer;
+  }
+  .tk .tk-select .tk-icon {
+    position:absolute; top:50%; right:20px; transform:translateY(-50%);
+    width:20px; height:20px; pointer-events:none;
+  }
+  .tk .question-form textarea { min-height:98px; padding:14px 16px; resize:vertical; }
+  .tk .question-form .tk-field input { height:56px; padding:22px 16px 4px; }
+  .tk .question-form .tk-field label { left:17px; top:17px; font:400 16px/22px var(--font-text); }
+  .tk .question-form p { margin:0; font:400 14px/20px var(--font-text); color:#c0c0c0; }
+  .tk .question-form p.tk-error { color:var(--error); }
+  .tk .question-form button.tk-button { width:100%; height:54px; padding:0 16px; font:600 16px/20px var(--font-text); }
+  @media(max-height:780px), (max-width:767px) {
+    .tk .question-page { padding-top:12px; }
+    .tk .question-page h1 { font-size:36px; margin:6px 0 14px; }
+    .tk .question-form { padding:16px 20px; gap:10px; }
+    .tk .question-form select { height:46px; }
+    .tk .question-form textarea { min-height:88px; height:88px; padding-block:10px; }
+    .tk .question-form button.tk-button { height:48px; }
+  }
+  @media(max-width:767px) {
+    .tk .question-form { padding:16px; gap:14px; }
+    .tk .question-form > label { grid-template-columns:minmax(0,1fr); }
+    .tk .question-page h1 { margin-bottom:18px; }
+  }
+}
+
+@scope (html:has(.tk)) {
+  .tk main > .account { padding-top:clamp(16px,2.25vh,32px); padding-bottom:clamp(80px,7vw,120px); }
+  .tk main > .question-page { padding-bottom:clamp(80px,7vw,120px); }
+  .tk .account .account-head .account-row:first-child { margin-top:0; }
+  @media(min-width:1025px) and (max-height:980px) {
+    .tk .account:has(.account-welcome) .account-head { margin-bottom:2rem; }
+    .tk .account:has(.account-welcome) .account-row { margin-bottom:1rem; }
+    .tk .account .account-welcome { padding:2rem 3rem; }
+    .tk .account .account-welcome .tk-ill { width:14.25rem; height:12.75rem; }
+    .tk .account .account-welcome+small { margin-top:1.875rem; }
+    .tk .account-welcome ~ .account-grid .account-box { padding:1.75rem; gap:1rem; }
+  }
+}
+
+@scope (html:has(.tk)) {
+  .tk main > .account { min-height:calc(100svh - var(--nav-h) + 1px); }
+  .tk .account .account-columns { align-items:start; }
+  .tk .account .account-head { margin-bottom:clamp(24px,3.75vh,48px); }
+  .tk .account .account-head .account-row { margin-block:8px 16px; }
+  .tk .account > h1 { margin:10px 0 24px; }
+  .tk .account .profile-row + h3, .tk .account .account-delete { margin-top:2rem; }
+  .tk .account .profile-row { padding-block:1rem; }
+  @media(min-width:1025px) and (max-height:980px) {
+    .tk .account > h1 { font-size:clamp(36px,6vh,56px); margin:6px 0 16px; }
+    .tk .account .project-form { gap:clamp(12px,1.85vh,18px); padding:clamp(16px,2vw,28px); }
+    .tk .account .project-form legend { margin-bottom:8px; }
+    .tk .account .project-form .tk-choice { gap:8px; }
+    .tk .account .project-choice span { padding-block:6px; }
+    .tk .account .project-preview, .tk .account .account-note { padding:1.5rem; }
+    .tk .account .project-preview h2 { font-size:clamp(28px,4.2vh,40px); line-height:1.1; }
+    .tk .account .project-preview p { margin-bottom:1rem; }
+    .tk .account .project-preview a { padding-block:.75rem; }
+  }
+}
+
+@scope (html:has(.tk)) {
+  @media(min-width:1025px) {
+    .tk main .tk-toasts {
+      top:calc(var(--nav-h) / 2); right:auto; left:44%; transform:translate(-50%,-50%);
+      max-width:33vw;
+    }
+  }
+  @media(max-width:1024px) {
+    .tk main .tk-toasts { top:auto; bottom:max(16px, env(safe-area-inset-bottom)); }
+  }
+  @media(min-width:1025px) and (max-height:680px) {
+    .tk .account .project-form { padding:16px 20px; gap:8px; }
+    .tk .account .project-form .tk-choice { gap:6px; }
+    .tk .account .project-form legend { margin-bottom:4px; }
+    .tk .account .project-choice span { padding-block:5px; }
+    .tk .account .project-form .tk-field input { height:46px; padding-block:20px 4px; }
+    .tk .account .project-form .tk-field label { top:calc(23px - .75rem); }
+    .tk .account .project-form .tk-button { height:44px; }
+    .tk .account:has(.project-form) > .tk-link { float:right; margin-block:8px; }
+    .tk .account:has(.project-form) > h1 { margin:0 0 10px; }
+    .tk .account .project-form .project-choice { font:500 14px/18px var(--font-text); }
+    .tk .account .project-form .field-hint:not(:empty) { min-height:0; padding-top:4px; font:400 14px/18px var(--font-text); }
+  }
+}
+
+@scope (html:has(.tk)) {
+  .tk .project-form .budget-fields input[type=number] { appearance:textfield; -moz-appearance:textfield; padding-right:60px; }
+  .budget-fields input[type=number]::-webkit-inner-spin-button,
+  .budget-fields input[type=number]::-webkit-outer-spin-button { appearance:none; -webkit-appearance:none; margin:0; }
+  .budget-stepper { position:absolute; top:0; right:12px; height:4rem; display:grid; grid-template-rows:repeat(2, 1fr); }
+  .tk .budget-fields .budget-stepper button {
+    position:static; display:grid; place-items:center; width:40px; height:100%; padding:0; border:none;
+    background:transparent; color:var(--paper); border-radius:8px;
+  }
+  .tk .budget-stepper .tk-icon { width:20px; height:20px; }
+  .budget-stepper button:first-child svg { align-self:end; transform:translateY(2px) rotate(180deg); }
+  .budget-stepper button:last-child svg { align-self:start; transform:translateY(-2px); }
+  .tk .budget-fields .budget-stepper button:is(:hover,:focus-visible):enabled { color:var(--accent); }
+  .tk .budget-fields .budget-stepper button:disabled { color:var(--line); cursor:default; }
+  @media(min-width:1025px) and (max-height:680px) {
+    .tk .account .project-form .budget-fields .budget-stepper { height:46px; }
+  }
+}
+
+@scope (html:has(.tk)) {
+  /* Главная, подборки 220:6811 и 222:7725. */
+  .tk #project.home-picks {
+    display:grid; grid-template-columns:minmax(0,439fr) minmax(0,1173fr);
+    gap:1.25rem; padding:7.5rem 3rem 0; overflow-wrap:anywhere;
+  }
+  .home-picks .picks-sidebar > header {
+    position:sticky; top:calc(var(--nav-h) + 1rem); display:flex; flex-direction:column;
+    align-items:flex-start; gap:1.5rem;
+  }
+  .home-picks .picks-intro {
+    justify-content:space-between; min-height:min(100%, calc(100svh - var(--nav-h) - 2rem));
+  }
+  .home-picks .picks-intro > div { display:grid; gap:.75rem; }
+  .tk .home-picks h2 { font:500 3rem/3.4375rem var(--font-text); letter-spacing:-.0625rem; }
+  .tk .home-picks p { font:400 1rem/1.5rem var(--font-text); }
+  .home-picks .picks-intro p { padding-top:.25rem; }
+  .tk .home-picks .picks-sidebar small, .tk .home-picks .picks-more > small { display:block; font:400 .875rem/1rem var(--font-mono); color:var(--line); }
+  .tk .home-picks .picks-intro small { color:var(--paper); }
+  .tk #project.home-picks .stage-list { width:100%; margin:0; }
+  .tk #project.home-picks .stage-list a { padding-block:1rem; }
+  .tk #project.home-picks .stage-list a:not(.current,:hover) { color:var(--steel); }
+  .home-picks .picks-content { display:grid; gap:2rem; align-content:start; min-width:0; }
+  .tk .home-picks .section-more { display:flex; gap:.5rem; justify-self:end; align-items:center; font:400 1rem/1.5rem var(--font-text); margin:0; }
+  .home-picks .picks-cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.25rem; }
+  .home-picks .pick-card { display:flex; flex-direction:column; gap:1.25rem; }
+  .tk .home-picks .pick-card .tk-cover { height:18.75rem; border-radius:1rem; display:grid; place-items:center; position:relative; overflow:hidden; }
+  .home-picks .tk-cover .photo { width:100%; height:100%; object-fit:cover; position:absolute; inset:0; }
+  @media(min-width:1025px) {
+    .home-picks .picks-cards { grid-template-rows:minmax(13rem,1fr) auto auto; min-height:26.5rem; }
+    .home-picks .pick-card { display:grid; grid-row:1 / span 3; grid-template-rows:subgrid; }
+    .tk .home-picks .pick-card .tk-cover { height:auto; min-height:13rem; aspect-ratio:auto; }
+  }
+  .tk .home-picks .pick-card small { display:flex; justify-content:space-between; gap:.5rem; font:400 1rem/1.25rem var(--font-mono); }
+  .home-picks .pick-card small span:last-child { white-space:nowrap; }
+  .tk .home-picks .pick-card h3 { font:500 1.75rem/2.125rem var(--font-text); margin-bottom:.5rem; }
+  .tk .home-picks a:hover h3 { color:var(--accent); transition:color .3s ease-in; }
+  .tk #project.home-picks .cta-line { background:var(--panel); border-radius:1rem; padding:2rem 2.5rem; margin:0; gap:2rem; }
+  .tk .home-picks .cta-line p { font:500 1.5rem/2rem var(--font-text); max-width:none; }
+  .tk .home-picks .cta-line .tk-button { flex:none; width:21.625rem; height:4.25rem; font:600 1.25rem/1.75rem var(--font-text); padding:0; transition:background-color .3s ease-in, color .3s ease-in; }
+  .tk .home-picks .picks-profile .tk-button.outlined { height:2.5rem; padding-inline:1.25rem; }\n  .tk .home-picks .picks-profile summary { cursor:pointer; list-style:none; display:flex; align-items:center; gap:.5rem; background:var(--panel); border-radius:4rem; padding:.625rem 1rem; }
+  .picks-profile details[open] svg { transform:rotate(180deg); }
+  .picks-profile details button { margin-block-start:.75rem; }
+  .home-picks dl { margin:0; width:100%; border-bottom:1px solid var(--paper); }
+  .home-picks dl div { display:flex; justify-content:space-between; align-items:baseline; gap:1rem; padding:.875rem 0; border-top:1px solid var(--paper); }
+  .home-picks dt { flex:none; font:400 .875rem/1rem var(--font-mono); }
+  .home-picks dd { margin:0; text-align:right; font:400 1rem/1.5rem var(--font-text); }
+  .picks-stage { color:var(--accent); }
+  .tk .home-picks .picks-more > small { margin-bottom:.75rem; }
+  .home-picks .pick-row { display:flex; justify-content:space-between; gap:1.25rem; border-top:1px solid var(--paper); padding-block:1.25rem; }
+  .home-picks .pick-row > div { display:grid; gap:.375rem; }
+  .tk .home-picks .pick-row h3 { font:500 1.5rem/2rem var(--font-text); }
+  .tk .home-picks .pick-row p { font:400 .875rem/1.25rem var(--font-text); }
+  .tk .home-picks .pick-row small { font:400 .875rem/1rem var(--font-mono); text-transform:lowercase; margin-top:.25rem; }
+  .tk .home-picks .pick-row .tk-icon { width:1.5rem; height:1.5rem; }
+  @media(max-width:1024px) {
+    .tk #project.home-picks { grid-template-columns:minmax(0,1fr); gap:2rem; padding:5rem 1rem 0; }
+    .home-picks .picks-sidebar > header { position:static; min-height:0; }
+    .tk .home-picks h2 { font:500 32px/36px var(--font-text); }
+    .tk .home-picks .pick-card h3 { font:500 22px/28px var(--font-text); }
+    .tk .home-picks .pick-card small { font:400 13px/18px var(--font-mono); }
+    .tk #project.home-picks .cta-line { padding:1.5rem; gap:1.5rem; align-items:stretch; }
+    .tk .home-picks .cta-line .tk-button { width:100%; max-width:100%; font-size:16px; }
+    .tk .home-picks .cta-line p { font:500 20px/26px var(--font-text); }
+  }
+  @media(max-width:767px) {
+    .home-picks .picks-cards { grid-template-columns:minmax(0,1fr); gap:2rem; }
+    .tk .home-picks .pick-card .tk-cover { height:auto; aspect-ratio:1.9; }
+    .tk .home-picks .tk-cover .tk-ill { height:80%; max-width:72%; }
+  }
+}

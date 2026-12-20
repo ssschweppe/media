@@ -1,0 +1,8 @@
+<div class="mat-sources">
+  <% if local_assigns[:label] %><small>■ <%= label %></small><% end %>
+  <% sources.each do |type, title, domain| %>
+    <a class="mat-source" href="https://<%= domain %>" target="_blank" rel="noopener">
+      <small><%= type %></small><span><%= title %></span><small><%= domain %><%= icon "external" %></small>
+    </a>
+  <% end %>
+</div>

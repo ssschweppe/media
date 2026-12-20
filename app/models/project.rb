@@ -18,13 +18,15 @@ class Project < ApplicationRecord
   validates :budget_max, comparison: { greater_than_or_equal_to: :budget_min }, if: -> { budget_min && budget_max }
 
   # Первый проект становится основным; новый основной снимает отметку со старого
-  before_validation(on: :create) { self.is_primary = true if user && !Project.exists?(user_id: user.id) }
+  validates :category, presence: true, on: :account
+  validates :budget_min, :budget_max, presence: true, on: :account, unless: :budget_unknown?
+  before_validation(if: :new_record?) { self.is_primary = true if user && !Project.exists?(user_id: user.id) }
   before_save :unset_other_primary, if: -> { is_primary && is_primary_changed? }
 
   # Материалы под этот проект: прочитанное уходит вниз
   def recommended_posts
     seen = user.viewings.pluck(:post_id).to_set
-    posts = Post.recommended_for(category_id: category_id, stage: stage).to_a
+    posts = Post.recommended_for(category_id: category_id, stage: stage).openable.includes(:rubric).to_a
     unseen, read = posts.partition { |post| !seen.include?(post.id) }
     unseen + read
   end

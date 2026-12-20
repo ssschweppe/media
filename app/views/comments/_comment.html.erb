@@ -1,19 +1,49 @@
-<% admin = user_signed_in? && current_user.admin? %>
-<article id="comment-<%= comment.id %>" class="comment">
-  <p class="article-meta">
-    <strong><%= comment.author_name %></strong>
-    · <%= time_tag comment.created_at, l(comment.created_at) %>
-  </p>
-
-  <% if comment.hidden? %>
-    <p class="hint">Комментарий скрыт модератором.</p>
-  <% end %>
-  <% if !comment.hidden? || admin %>
-    <%= simple_format comment.body %>
-  <% end %>
-
-  <% if admin %>
-    <%= button_to (comment.hidden? ? "Вернуть" : "Скрыть"), admin_comment_path(comment),
-                  method: :patch, class: "button-secondary button-small" %>
+<% admin = current_user&.admin? %>
+<% replies = comment.parent_id ? [] : comment.replies.to_a %>
+<article class="comment" id="comment-<%= comment.id %>" data-controller="compose">
+  <div class="comment-main">
+    <div class="comment-copy">
+      <small class="comment-head">
+        <span class="<%= "editor" if comment.user&.admin? %>"><%= comment.author_name %></span> |
+        <%= time_tag comment.created_at, comment.created_at.strftime("%d.%m.%Y в %H:%M") %>
+      </small>
+      <% if comment.hidden? %><p class="muted">Комментарий скрыт модератором</p><% end %>
+      <% if admin || !comment.hidden? %><p><%= comment.body %></p><% end %>
+    </div>
+    <% unless comment.status == "deleted" || (comment.hidden? && !admin) %>
+      <div class="comment-actions">
+        <% unless comment.hidden? %>
+          <%= button_to "Полезно  #{comment.reactions_count}", post_useful_path(post.slug, comment_id: comment.id, **params.permit(:sort, :shown, :thread).to_h),
+                class: "comment-chip", aria: { pressed: @liked_comments.include?(comment.id) } %>
+          <% if current_user %>
+            <button data-action="compose#reply">Ответить</button>
+          <% else %>
+            <%= link_to "Ответить", post_join_discussion_path(post.slug), data: { turbo: false } %>
+          <% end %>
+          <% if comment.editable_by?(current_user) %><button data-action="compose#edit">Изменить</button><% end %>
+        <% end %>
+        <% if current_user && comment.user_id == current_user.id %>
+          <%= button_to "Удалить", post_comment_path(post.slug, comment, params.permit(:sort, :shown, :thread)), method: :delete, form: { data: { turbo_confirm: "Удалить комментарий?" } } %>
+        <% end %>
+        <% if admin %><%= button_to (comment.hidden? ? "Вернуть" : "Скрыть"), admin_comment_path(comment, params.permit(:sort, :shown, :thread)), method: :patch %><% end %>
+      </div>
+      <% if current_user && !comment.hidden? %>
+        <div hidden class="comment-replies" data-compose-target="reply"><%= render "comments/form", post: post, parent: comment %></div>
+        <% if comment.editable_by?(current_user) %>
+          <div hidden data-compose-target="edit"><%= render "comments/form", post: post, parent: nil, editing: comment %></div>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+  <% if replies.any? %>
+    <div class="comment-replies">
+      <% shown = params[:thread].to_i == comment.id ? replies.size : 1 %>
+      <% replies.first(shown).each do |reply| %><%= render "comments/comment", comment: reply, post: post %><% end %>
+      <% if replies.size > shown %>
+        <%= link_to "Показать ещё #{materials_count(replies.size - shown, %w[ответ ответа ответов])}",
+              material_path(post.rubric.slug, post.slug, sort: params[:sort], shown: params[:shown], thread: comment.id),
+              class: "tk-link", data: { turbo_frame: "comments" } %>
+      <% end %>
+    </div>
   <% end %>
 </article>

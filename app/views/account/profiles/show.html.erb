@@ -1,0 +1,67 @@
+<% content_for :title, "Личные данные" %>
+<div class="account">
+  <%= render "account/header" %>
+  <div class="account-columns">
+    <div>
+      <h3>Профиль</h3>
+      <% [["nickname","Ник",current_user.nickname,"Виден в комментариях"],
+          ["email","Почта",current_user.email,"Для входа понадобится новая почта"],
+          ["password","Пароль","••••••••••","Не короче 6 символов"],
+          ["sessions","Сеансы","Этот браузер","Выйти из аккаунта на всех устройствах"]].each do |field, label, value, hint| %>
+        <% if field == "password" %><h3>Вход и безопасность</h3><% end %>
+        <div class="profile-row" id="<%= field %>">
+          <span><%= label %></span>
+          <% if @editing == field %>
+            <%= form_with model: current_user, url: account_profile_path do |f| %>
+              <%= hidden_field_tag :field, field %>
+              <% unless field == "sessions" %>
+                <%= ui :field, f: f, field: field.to_sym, type: field == "nickname" ? :text : field.to_sym, label: label,
+                      hint: hint, options: { required: true, autocomplete: field == "password" ? "new-password" : field } %>
+              <% end %>
+              <% unless field == "nickname" %>
+                <%= ui :field, f: f, field: :current_password, type: :password, label: "Текущий пароль",
+                      options: { name: field == "sessions" ? "current_password" : "user[current_password]", required: true, autocomplete: "current-password" } %>
+              <% end %>
+              <div class="account-actions">
+                <%= f.button field == "sessions" ? "Выйти везде" : "Сохранить", class: "tk-button small" %>
+                <%= link_to "Отмена", account_profile_path(anchor: field) %>
+              </div>
+            <% end %>
+          <% else %>
+            <div><%= value %><p><%= hint %></p></div>
+            <%= link_to field == "sessions" ? "Выйти везде" : "Изменить", account_profile_path(edit: field, anchor: field), class: "account-action" %>
+          <% end %>
+        </div>
+      <% end %>
+      <h3>Рассылка</h3>
+      <div class="profile-row">
+        <span>Новые разборы</span><div>Раз в неделю, по пятницам<p>Сохраняется сразу</p></div>
+        <%= form_with url: account_profile_path, method: :patch, data: { controller: "newsletter" } do |form| %>
+          <%= hidden_field_tag :field, "newsletter" %>
+          <%= ui :checkbox, f: form, field: :subscribe, label: "Получать", options: { checked: @subscriber.present?, data: { action: "newsletter#save" } } %>
+          <noscript><%= form.button "Сохранить" %></noscript>
+        <% end %>
+      </div>
+      <div class="account-delete" id="delete">
+        <h3>Удалить аккаунт</h3>
+        <p>Проекты и закладки удалятся сразу и навсегда. Комментарии и вопросы останутся без ника.</p>
+        <% if @editing == "delete" %>
+          <%= form_with model: current_user, url: account_profile_path, method: :delete do |f| %>
+            <%= ui :field, f: f, field: :current_password, type: :password, label: "Введите пароль",
+                  options: { name: "current_password", required: true, autocomplete: "current-password" } %>
+            <%= f.button "Удалить навсегда", class: "account-action danger" %>
+            <%= link_to "Отмена", account_profile_path %>
+          <% end %>
+        <% else %>
+          <%= link_to "Удалить аккаунт", account_profile_path(edit: "delete", anchor: "delete"), class: "danger" %>
+        <% end %>
+      </div>
+    </div>
+    <aside class="account-box profile-sample">
+      <small>так вас видят другие</small>
+      <%= meta current_user.nickname, "сегодня в #{Time.current.strftime("%H:%M")}" %>
+      <div>Если заказы уходят в CRM, зачем отдельно закладывать резервные копии сайта?</div>
+      <p>Почту, проекты и бюджеты не видит никто, кроме вас.</p>
+    </aside>
+  </div>
+</div>

@@ -1,7 +1,7 @@
 # «Полезно» на посте или ответе (полиморфная связь)
 class Reaction < ApplicationRecord
   KINDS = %w[useful].freeze
-  TARGETS = %w[Post Answer].freeze
+  TARGETS = %w[Post Answer Comment].freeze
 
   belongs_to :user
   belongs_to :reactable, polymorphic: true, counter_cache: true

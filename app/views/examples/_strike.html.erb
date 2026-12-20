@@ -1,0 +1,107 @@
+<%# «Что бы мы выкинули»: 15 пунктов ТЗ, вычёркивание пересчитывает смету и сравнение с редакцией (strike_controller).
+    Пункт: [название, пояснение, дни от, дни до, тыс. ₽ от, тыс. ₽ до, оставила ли редакция, последствия] %>
+<% groups = {
+  "что видит посетитель" => [
+    [ "Главная страница", "Первый экран: кто вы и что продаёте, контакты", 3, 5, 60, 120, true ],
+    [ "Каталог продукции", "12 видов кирпича с характеристиками и ценой за поддон", 5, 10, 90, 180, true ],
+    [ "Форма заявки с объектом и сроками", "Прораб указывает адрес, объём и дату поставки", 5, 5, 70, 140, true ],
+    [ "Портфолио объектов", "Фото домов из вашего кирпича", 3, 5, 40, 90, true ],
+    [ "Карта дилеров", "Где купить кирпич в своём районе", 3, 5, 30, 80, true ],
+    [ "Новости и акции", "Скидки на поддоны и новые марки", 2, 3, 20, 50, false ],
+    [ "Дополнительная языковая версия", "Английский для двух зарубежных дилеров", 5, 10, 90, 160, false ],
+    [ "Чат-бот с ИИ", "Отвечает на вопросы о марках кирпича", 15, 20, 220, 750, false ],
+    [ "Личный кабинет дилера", "История заказов и документы", 20, 30, 220, 750, false ],
+    [ "Калькулятор кирпича на дом", "Считает поддоны по площади стен", 5, 10, 80, 150, false ]
+  ],
+  "под капотом" => [
+    [ "Заявки сразу в CRM", "Менеджер видит заявку и не переписывает её из почты", 5, 5, 60, 120, true ],
+    [ "Управление сайтом без программиста", "Цены и наличие меняет менеджер", 5, 10, 80, 160, true ],
+    [ "Аналитика заявок", "Откуда приходят дилеры и прорабы", 2, 3, 20, 60, false ],
+    [ "Резервные копии", "Копия сайта и заявок раз в сутки", 1, 2, 12, 30, true, "Без копий одна ошибка хостинга стирает сайт и все заявки. Восстановить с нуля — 120–200 тыс. ₽ и две недели без заявок." ],
+    [ "Защита и HTTPS", "Шифрование форм и защита от спама", 1, 2, 15, 40, true, "Без HTTPS браузер пишет «Небезопасно» на форме заявки, и прорабы уходят к конкурентам." ]
+  ]
+} %>
+<% items = groups.values.flatten(1) %>
+<% low, high = items.sum { _1[4] } * 1000, items.sum { _1[5] } * 1000 %>
+<% kept = items.select { _1[6] } %>
+<% weeks = ->(list) { "#{(list.sum { _1[2] } / 7.0).ceil}–#{(list.sum { _1[3] } / 7.0).ceil} недель" } %>
+<% days = ->(a, b) { a == b ? "#{a / 5} нед." : (b <= 5 ? "#{a}–#{b} дн." : "#{a / 5}–#{b / 5} нед.") } %>
+
+<div data-controller="strike" data-strike-budget-value="1200000">
+  <section id="client" class="mat-section">
+    <%= render "examples/heading", title: "«Северный кирпич» и его ТЗ" %>
+    <div class="mat-split">
+      <div class="mat-text">
+        <p>Завод из Вологодской области, 40 человек. Сейчас заявки приходят звонками и в мессенджеры прорабов, часть теряется. Компании нужен сайт, через который дилеры и прорабы оставляют заявку на партию кирпича с объектом и сроками.</p>
+        <p>Студия оценила ТЗ в <%= money_range(low, high) %> и <%= weeks.(items) %>. Директор готов потратить до 1,2 млн. Ниже — те же 15 пунктов, что в ТЗ: решите, без чего сайт всё ещё делает свою работу.</p>
+      </div>
+      <%= render "examples/kv", rows: [ [ "компания", "производитель кирпича" ], [ "сотрудников", "40" ], [ "задача", "заявки от дилеров и прорабов" ], [ "срок студии", weeks.(items) ] ] %>
+    </div>
+    <%= render "examples/facts", facts: [
+      [ "бюджет компании", "до 1,2 млн ₽", "Столько директор готов потратить на первую версию", true ],
+      [ "смета студии", money_range(low, high), "Диапазон по 15 пунктам ТЗ" ],
+      [ "пунктов в ТЗ", "15", "Из них 5 — то, что посетитель не видит" ] ] %>
+  </section>
+
+  <section id="strike" class="mat-section">
+    <%= render "examples/heading", title: "Вычеркните лишнее", text: "Нажмите на пункт, чтобы вычеркнуть его. Сумма и срок пересчитываются сразу, диапазоном. Если уберёте то, без чего сайт сломается, покажем последствия." %>
+    <div class="mat-split sticky">
+      <div class="strike-list">
+        <% groups.each do |group, list| %>
+          <small class="strike-group"><%= group %></small>
+          <% list.each do |title, sub, d1, d2, lo, hi, keep, warning| %>
+            <label class="feature-row">
+              <input type="checkbox" data-strike-target="item" data-action="strike#update"
+                     data-name="<%= title %>" data-low="<%= lo * 1000 %>" data-high="<%= hi * 1000 %>"
+                     data-dmin="<%= d1 %>" data-dmax="<%= d2 %>" data-keep="<%= keep %>"
+                     <% if title == "Резервные копии" %>data-risk="120000,200000,14"<% end %>>
+              <span class="feature-check"><%= icon "check" %></span>
+              <span class="feature-title"><strong><%= title %></strong><small><%= sub %></small>
+                <% if warning %><em class="feature-warning"><%= warning %></em><% end %></span>
+              <span class="feature-time"><%= days.(d1, d2) %></span>
+              <span class="feature-price">+ <%= lo %>–<%= hi %> тыс. ₽</span>
+            </label>
+          <% end %>
+        <% end %>
+      </div>
+      <aside class="mat-panel" aria-live="polite">
+        <small>■ ваша смета</small>
+        <strong data-strike-target="sum"><%= money_range(low, high) %></strong>
+        <%= render "examples/kv", rows: [ [ "срок", tag.span(weeks.(items), data: { strike_target: "weeks" }) ], [ "пунктов осталось", tag.span("15 из 15", data: { strike_target: "count" }) ], [ "бюджет компании", "до 1,2 млн ₽" ] ] %>
+        <div class="mat-progress estimate-range" style="--limit:<%= 1200000.0 / high * 100 %>%" data-strike-target="bar" data-maximum="<%= high %>" aria-hidden="true"><i></i></div>
+        <small class="budget-key">Черта — бюджет 1,2 млн ₽</small>
+        <small class="mat-progress-label" data-strike-target="status">больше бюджета компании</small>
+        <a class="tk-button" href="#compare">Сравнить с редакцией</a>
+        <button type="button" class="tk-text-button" data-action="strike#reset">Начать заново</button>
+      </aside>
+    </div>
+  </section>
+
+  <section id="compare" class="mat-section" hidden data-reveal-on-anchor>
+    <%= render "examples/heading", title: "Сравнение с редакцией", text: "Редакция оставила 9 пунктов из 15. Совпадения и расхождения разложены на четыре группы: что совпало, что убрали зря, что оставили лишнего." %>
+    <div class="mat-split facts-text">
+      <%= render "examples/facts", css: "single", facts: [
+        [ "смета редакции", money_range(kept.sum { _1[4] } * 1000, kept.sum { _1[5] } * 1000),
+          "9 пунктов, #{weeks.(kept).sub(" недель", "")} недель. Выкинули чат-бот, кабинет дилера, вторую языковую версию, калькулятор, новости и аналитику", true ] ] %>
+      <p class="mat-text">Главное расхождение обычно — резервные копии. Их часто вычёркивают первыми: посетитель их не видит, а в смете они выглядят как «ещё одна строчка». Но это единственный пункт, без которого сайт может потерять все заявки за один день.</p>
+    </div>
+    <div class="mat-table compare" role="table">
+      <div class="mat-row head" role="row"><span>группа</span><span>пунктов</span><span>срок</span><span>бюджет</span><span>что это значит</span></div>
+      <% { "same" => "Совпало", "cut" => "Убрали лишнее", "lost" => "Убрали важное", "extra" => "Оставили лишнее" }.each do |key, name| %>
+        <div class="mat-row <%= key %>" role="row" data-strike-target="group" data-group="<%= key %>">
+          <span><%= name %></span><span data-cell="count">0</span><span data-cell="weeks">—</span><span data-cell="money">—</span><span data-cell="names">—</span>
+        </div>
+      <% end %>
+    </div>
+  </section>
+
+  <section id="save" class="mat-section">
+    <div class="save-art"><%= illustration "Check" %></div>
+    <%= render "examples/heading", title: "Сохраните смету", text: "Сохраните выбранные пункты в этом браузере, чтобы вернуться к расчёту и обсудить его с подрядчиком." %>
+    <div class="mat-buttons">
+      <button type="button" class="tk-button" data-action="strike#save" data-strike-target="save">Сохранить мою смету</button>
+      <button type="button" class="tk-button outlined" data-controller="share" data-action="share#share" data-share-title-value="Моя смета «Северного кирпича»">Поделиться результатом</button>
+    </div>
+    <% unless user_signed_in? %><small class="mat-note" data-strike-target="saved" hidden>смета сохранена в этом браузере</small><% end %>
+  </section>
+</div>

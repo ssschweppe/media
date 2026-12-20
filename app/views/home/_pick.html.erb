@@ -1,0 +1,22 @@
+<% minutes = example_for(post)&.dig(:minutes) || [(post.body.to_s.split.size / 180.0).ceil, 1].max %>
+<% if local_assigns[:compact] %>
+  <%= material_card_link post, class: "pick-row" do %>
+    <div>
+      <h3><%= post.title %></h3>
+      <p><%= post.lead %></p>
+      <small><%= post.rubric.name %>　<%= minutes %> мин</small>
+    </div>
+    <%= icon "arrow-up-right" if post.openable? %>
+  <% end %>
+<% else %>
+  <%= material_card_link post, class: "pick-card" do %>
+    <div class="tk-cover <%= "orange" if %w[security monthly backups].include?(post.slug) %>">
+      <%= material_image(post) %>
+    </div>
+    <small><span>■ <%= post.rubric.name %></span><span><%= minutes %> мин</span></small>
+    <div>
+      <h3><%= post.title %></h3>
+      <p><%= post.lead %></p>
+    </div>
+  <% end %>
+<% end %>

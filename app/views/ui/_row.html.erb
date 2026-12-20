@@ -1,0 +1,19 @@
+<% estimate = MaterialsFilter::ESTIMATES[post.slug] %>
+<%= material_card_link post, class: "tk-row" do %>
+  <div>
+    <h3><%= post.title %></h3>
+    <small><%= estimate ? estimate["sub"] : post.category&.name || post.kind_name %></small>
+    <%= tag.p post.lead unless estimate %>
+  </div>
+  <% if estimate %>
+    <% if estimate["number"] %>
+      <div><small><%= estimate["date"] %></small><%= estimate["number"] %></div>
+    <% end %>
+    <div><small><%= @variant == "strike" ? "бюджет заказчика" : "цена" %></small><%= estimate["value2"] %></div>
+    <div><small><%= { "hours" => "часов работы", "strike" => "после вычёркивания", "lens" => "лишнее по оценке" }[@variant] %></small><span><%= estimate["value3"] %></span></div>
+  <% else %>
+    <% if @variant == "lens" %><div>—</div><% end %>
+    <div>—</div><div>—</div>
+  <% end %>
+  <%= icon "arrow-up-right" %>
+<% end %>

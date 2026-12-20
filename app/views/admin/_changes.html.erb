@@ -1,0 +1,9 @@
+<% changes = EditorialChange.where(post: post).includes(:user).order(id: :desc) %>
+<% if changes.any? %>
+  <details class="admin-history">
+    <summary>История изменений</summary>
+    <% changes.each do |change| %>
+      <p><%= change.created_at.strftime("%d.%m.%Y %H:%M") %> · <%= change.user&.nickname || "Редактор" %> · <%= change.event %> · <%= Post::STATUSES[change.status] %></p>
+    <% end %>
+  </details>
+<% end %>

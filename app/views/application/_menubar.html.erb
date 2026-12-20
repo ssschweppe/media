@@ -1,24 +1,18 @@
-<header class="site-header">
-  <%= link_to "Смета на просвет", root_path, class: "site-logo" %>
-
-  <nav class="site-nav">
-    <%= link_to "Разборы", posts_path %>
-    <%= link_to "Проверить смету", checklists_path %>
-    <%= link_to "О проекте", about_path %>
+<%# Шапка липкая: при прокрутке вниз уезжает, при прокрутке вверх возвращается (header_controller.js).
+    На «Материалах» вместо неё у верхнего края остаётся строка фильтров, шапка встаёт над ней. %>
+<header class="tk-nav" data-controller="header" data-action="scroll@window->header#scroll">
+  <%= link_to root_path, class: "tk-logo", aria: { label: "Терракот, на главную" } do %>
+    <%= image_tag "ui/imgGroup4.svg", alt: "" %><span>терракот</span>
+  <% end %>
+  <nav aria-label="Разделы">
+    <%= link_to "Материалы", materials_path, aria: { current: (request.path.start_with?("/materials") ? "page" : nil) } %>
+    <%= link_to "Инструменты", checklists_path, aria: { current: (request.path.start_with?("/checklists", "/comparison") ? "page" : nil) } %>
+    <%= link_to "Вопросы", root_path(anchor: "questions") %>
   </nav>
-
-  <div class="site-user">
-    <% if user_signed_in? %>
-      <span><%= current_user.nickname %></span>
-
-      <% if current_user.admin? %>
-        <%= link_to "Админка", admin_root_path %>
-      <% end %>
-
-      <%= button_to "Выйти", destroy_user_session_path, method: :delete, class: "button-secondary" %>
-    <% else %>
-      <%= link_to "Войти", new_user_session_path %>
-      <%= link_to "Регистрация", new_user_registration_path %>
-    <% end %>
-  </div>
+  <%= link_to user_signed_in? ? account_path : new_user_session_path, class: "tk-profile", aria: { label: user_signed_in? ? "Мои проекты" : "Войти" } do %>
+    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="<%= user_signed_in? ? "currentColor" : "none" %>" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+      <circle cx="12" cy="7.5" r="4.5"/>
+      <path d="M4 21a8 7 0 0 1 16 0"/>
+    </svg>
+  <% end %>
 </header>

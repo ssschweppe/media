@@ -1,5 +1,6 @@
 class PagesController < ApplicationController
-  layout "landing"
+  def password_demo
+  end
 
   def about
   end

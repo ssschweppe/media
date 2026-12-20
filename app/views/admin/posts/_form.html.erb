@@ -8,7 +8,7 @@
 
   <div class="form-field">
     <%= form.label :slug %>
-    <%= form.text_field :slug %>
+    <%= form.text_field :slug, readonly: example_for(post).present? %>
     <p class="hint">Адрес поста: /posts/<code>slug</code>. Строчная латиница, цифры и дефисы</p>
   </div>
 
@@ -20,7 +20,8 @@
 
   <div class="form-field">
     <%= form.label :kind %>
-    <%= form.select :kind, Post::KINDS.invert %>
+    <%= form.select :kind, Post::KINDS.except("question").invert %>
+    <p class="hint">Для кейса выберите категорию. У новых материалов тип «Интерактив» задаёт подпись карточки. Встроенные расчёты и тесты настраиваются в шаблонах.</p>
   </div>
 
   <div class="form-field">
@@ -53,14 +54,16 @@
   </fieldset>
 
   <div class="form-field">
-    <%= form.label :cover %>
-    <% if post.cover.present? %>
-      <p><%= image_tag post.cover.url, alt: "", class: "admin-cover" %></p>
-      <p><%= form.check_box :remove_cover %> <%= form.label :remove_cover, class: "inline" %></p>
+    <% if example_for(post) %>
+      <strong>Встроенный разбор</strong>
+      <p class="hint">После публикации карточка откроется автоматически. Заголовок и лид формы меняют карточку. На странице разбора заголовок, лид, автор, дата и содержимое заданы в шаблоне. Адрес закреплён за ним.</p>
+    <% else %>
+      <%= form.label :card_ready, class: "inline" do %>
+        <%= form.check_box :card_ready %> Открывать материал по карточке после публикации
+      <% end %>
+      <p class="hint">Без галочки опубликованная карточка видна в каталоге как анонс. Обычные материалы открываются как текст с разметкой Markdown.</p>
     <% end %>
-    <%= form.file_field :cover, accept: "image/jpeg,image/png,image/webp" %>
-    <%= form.hidden_field :cover_cache %>
-    <p class="hint">JPG, PNG или WebP. Картинка сохраняется как есть, без обработки</p>
+    <p class="hint">Векторная обложка выбирается автоматически по рубрике.</p>
   </div>
 
   <div class="form-field">
@@ -79,4 +82,5 @@
   </div>
 
   <%= form.submit "Сохранить" %>
+  <%= form.button "Предпросмотр", name: :preview, value: "1", formtarget: "_blank", data: { turbo: false }, class: "button" %>
 <% end %>

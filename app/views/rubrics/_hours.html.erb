@@ -1,0 +1,33 @@
+<section class="feature reverse" id="feature" data-controller="estimate">
+  <div class="feature-copy">
+    <small>■ <%= meta "15 мин", "iOS и Android" %></small>
+    <h2><%= @section.title %></h2>
+    <p><%= @section.text %></p>
+    <div class="cost-line"><small>платформы</small><span>iOS и Android</span></div>
+    <div class="cost-line"><small>функций</small><span data-estimate-target="count">7 из 24 в полной версии</span></div>
+    <div class="cost-line"><small>методика</small><a href="#method">открытая, версия 2</a></div>
+    <details class="assumptions">
+      <summary class="tk-button">Посчитать по-своему</summary>
+      <label>Ставка, ₽/ч <input type="number" min="1" max="1000000" placeholder="вилка" data-estimate-target="rate" data-action="input->estimate#update"></label>
+      <label>Резерв, % <input type="number" min="0" max="100" value="15" data-estimate-target="reserve" data-action="input->estimate#update"></label>
+    </details>
+  </div>
+  <div class="panel breakdown">
+    <small>■ Раскладка по функциям, часы</small>
+    <% [["Каталог и поиск товаров", 60, 100], ["Корзина и оформление заказа", 24, 48],
+        ["Оплата картой и СБП", 60, 100], ["Курьер на карте в реальном времени", 150, 300],
+        ["Личный кабинет и история заказов", 150, 300], ["Уведомления о статусе", 24, 48],
+        ["Админка: склад, сборщики, курьеры", 150, 300]].each do |label, low, high| %>
+      <label class="cost-line">
+        <input type="checkbox" checked value="<%= low %>" data-high="<%= high %>" data-estimate-target="item" data-action="estimate#update">
+        <%= label %>, размер <%= {48 => "M", 100 => "L", 300 => "XL"}[high] %>
+        <span><%= low %>–<%= high %> ч</span>
+        <meter min="0" max="300" value="<%= high %>" aria-label="Верхняя граница в часах"></meter>
+      </label>
+    <% end %>
+    <div class="totals">
+      <div><small data-estimate-target="caption"></small><p data-estimate-target="hours"></p></div>
+      <h2 data-estimate-target="cost" aria-live="polite"></h2>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,28 @@
+<header class="picks-profile">
+  <small>■ мой проект</small>
+  <h2>Для проекта<br>«<%= @project.title %>»</h2>
+  <% if current_user.projects.many? %>
+    <details>
+      <summary>Сменить проект <%= icon "chevron-down" %></summary>
+      <% current_user.projects.where.not(id: @project.id).each do |project| %>
+        <%= button_to project.title, primary_account_project_path(project, home: 1), method: :patch, class: "tk-link", form: { data: { turbo: false } } %>
+      <% end %>
+    </details>
+  <% end %>
+  <dl>
+    <div><dt>тип</dt><dd><%= @project.category&.name || "Не указан" %></dd></div>
+    <div><dt>стадия</dt><dd class="picks-stage"><%= stage %></dd></div>
+    <div>
+      <dt>бюджет</dt>
+      <dd>
+        <% if @project.budget_unknown? || !@project.budget_max %>
+          Пока не знаю
+        <% else %>
+          <%= [@project.budget_min, @project.budget_max].compact.uniq.map { |amount| number_with_delimiter(amount, delimiter: " ") }.join("–") %> ₽
+        <% end %>
+      </dd>
+    </div>
+    <% if @project.note.present? %><div><dt>что уже есть</dt><dd><%= @project.note %></dd></div><% end %>
+  </dl>
+  <%= link_to "Изменить проект", edit_account_project_path(@project), class: "tk-button outlined" %>
+</header>

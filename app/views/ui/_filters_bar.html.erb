@@ -1,0 +1,83 @@
+<%# filters/bar v3. Полная полоса стоит под хиро. Когда она уходит вверх, к верхнему краю
+    прилипает одна компактная строка (как во фрейме «скролл» макета «Материалы v5»).
+    Шапка сайта при прокрутке вверх встаёт над этой строкой. %>
+<div class="tk-filters" id="filters" data-setup="<%= params[:setup] == "1" %>" data-query="<%= @filters[:q] %>" data-controller="catalog filter-sheet"
+     data-action="scroll@window->catalog#scroll resize@window->catalog#scroll click@window->catalog#outside keydown.esc@window->catalog#close toggle->catalog#toggled:capture">
+  <div class="tk-filters-full" data-catalog-target="full">
+    <nav class="tk-chips" aria-label="Рубрики">
+      <%= ui :chip, label: "Все материалы", count: @counts.values.sum, selected: !@slug, href: materials_path(@filters.except(:limit)) %>
+      <% UiHelper::SECTIONS.each do |slug, (name, _)| %>
+        <%= ui :chip, label: name, count: @counts.fetch(slug, 0), selected: slug == @slug, href: rubric_path(slug, @filters.except(:limit)) %>
+      <% end %>
+    </nav>
+    <% filter_count = @filters.slice(:stage, :type, :tag).size %>
+    <div class="tk-filters-row">
+      <%= form_with url: request.path, method: :get, class: "tk-search",
+            data: { catalog_target: "search", action: "turbo:submit-start->catalog#searchStarted turbo:submit-end->catalog#searchEnded", turbo_frame: "catalog", turbo_action: "advance" } do |f| %>
+        <%= icon "search" %>
+        <%= f.search_field :q, value: @filters[:q], id: "q", placeholder: "Поиск по материалам", aria: { label: "Поиск по материалам" },
+              data: { action: "input->catalog#search", filter_sheet_target: "input", turbo_permanent: true } %>
+        <% @filters.except(:q, :limit).each do |field, value| %>
+          <%= f.hidden_field field, value: value, id: nil %>
+        <% end %>
+      <% end %>
+      <%= ui :filter_trigger, count: filter_count %>
+      <% %i[stage type tag].each do |field| %>
+        <%= ui :filter_dropdown, field: field %>
+      <% end %>
+      <%= ui :my_project_toggle, prefix: "match" %>
+    </div>
+    <%# Одна строка под поиском во всех состояниях: счётчик или «подобрано под:», затем снятые фильтры.
+        Высота и отступ от поиска не меняются при переключении «Под мой проект». %>
+    <% mine = @match && @filters[:mine] == "1" %>
+    <% applied = @filters.except(:mine, :limit) %>
+    <div class="tk-applied">
+      <% if mine %>
+        <small>подобрано под:</small>
+        <span class="tk-applied-match"><%= match_line %></span>
+      <% end %>
+      <small class="tk-applied-count"><%= materials_count(@total) %></small>
+      <% applied.each do |field, value| %>
+        <%= link_to filters_path(without: [ field, :limit ]), class: "tk-tag-applied", data: { turbo_frame: "catalog", turbo_action: "advance" } do %>
+          <%= filter_label(field, value) %><%= icon "close", label: "Убрать" %>
+        <% end %>
+      <% end %>
+      <% if applied.any? %>
+        <%= link_to "Сбросить всё", filters_path(without: %i[q stage type tag mine limit]), class: "tk-reset", data: { turbo_frame: "catalog", turbo_action: "advance" } %>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="tk-filters-bar" data-catalog-target="bar" inert>
+    <details class="tk-dropdown wide" data-catalog-target="menu">
+      <summary>Рубрика: <%= @slug ? UiHelper::SECTIONS.fetch(@slug).first.downcase : "все материалы" %><%= icon "chevron-down" %></summary>
+      <ul>
+        <li><%= link_to materials_path(@filters.except(:limit)), class: class_names(current: !@slug) do %>Все материалы<%= count_badge(@counts.values.sum) %><% end %></li>
+        <% UiHelper::SECTIONS.each do |slug, (name, _)| %>
+          <li><%= link_to rubric_path(slug, @filters.except(:limit)), class: class_names(current: slug == @slug) do %><%= name %><%= count_badge(@counts.fetch(slug, 0)) %><% end %></li>
+        <% end %>
+      </ul>
+    </details>
+    <span class="tk-divider" aria-hidden="true"></span>
+    <%= ui :filter_trigger, count: filter_count %>
+    <% %i[stage type tag].each do |field| %>
+      <%= ui :filter_dropdown, field: field %>
+    <% end %>
+    <details class="tk-dropdown icon-only" data-catalog-target="menu">
+      <summary aria-label="Поиск по материалам"><%= icon "search" %></summary>
+      <div class="tk-popover">
+        <%= form_with url: request.path, method: :get, class: "tk-search",
+              data: { turbo_frame: "catalog", turbo_action: "advance" } do |f| %>
+          <%= icon "search" %>
+          <%= f.search_field :q, value: @filters[:q], id: "q_compact", placeholder: "Поиск по материалам", aria: { label: "Поиск по материалам" } %>
+          <% @filters.except(:q, :limit).each do |field, value| %>
+            <%= f.hidden_field field, value: value, id: nil %>
+          <% end %>
+        <% end %>
+      </div>
+    </details>
+    <small class="tk-count"><%= materials_count(@total) %></small>
+    <%= ui :my_project_toggle, prefix: "match_compact" %>
+  </div>
+  <%= ui :filter_sheet %>
+</div>

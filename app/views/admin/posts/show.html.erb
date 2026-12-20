@@ -3,7 +3,7 @@
 <div class="admin-title">
   <h1><%= @post.title %></h1>
   <div class="admin-actions">
-    <% if @post.published? && !@post.question? %>
+    <% if @post.openable? %>
       <%= link_to "Открыть на сайте", post_path(@post.slug) %>
     <% end %>
     <%= link_to "Изменить", edit_admin_post_path(@post), class: "button" %>
@@ -51,14 +51,12 @@
       <td><%= @post.lead.presence || "—" %></td>
     </tr>
     <tr>
+      <th>Карточка</th>
+      <td><%= @post.openable? ? "Открывается" : (@post.published? ? "Анонс без перехода" : "Не опубликована") %></td>
+    </tr>
+    <tr>
       <th>Обложка</th>
-      <td>
-        <% if @post.cover.present? %>
-          <%= image_tag @post.cover.url, alt: "", class: "admin-cover" %>
-        <% else %>
-          —
-        <% end %>
-      </td>
+      <td><%= image_tag("ui/#{material_image_name(@post)}.svg", alt: "", class: "admin-cover") if @post.rubric %></td>
     </tr>
   </tbody>
 </table>
@@ -68,4 +66,5 @@
   <%= markdown(@post.body) %>
 </div>
 
-<p><%= link_to "← Все посты", admin_posts_path %></p>
+<%= render "admin/changes", post: @post %>
+<p><%= link_to "← Все посты", admin_posts_path(session[:post_filters] || {}) %></p>

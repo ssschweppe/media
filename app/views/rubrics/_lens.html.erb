@@ -1,0 +1,25 @@
+<section class="feature reverse" id="feature">
+  <div class="feature-copy">
+    <h2><%= @section.title %></h2>
+    <p><%= @section.text %></p>
+    <small><%= meta "Учебный разбор", "44-ФЗ" %></small>
+    <%= link_to "Читать разбор", @highlight ? material_path(@slug, @highlight.slug) : "#all", data: { turbo_prefetch: false }, class: "tk-button" %>
+  </div>
+  <div class="panel procurement">
+    <div class="cost-line"><small>■ Что было в ТЗ</small><small>оценка Терракота</small></div>
+    <% [["Личный кабинет пациента и результаты анализов", 2.4],
+        ["Запись к врачу и вызов на дом", 3.1],
+        ["Интеграция с региональной МИС", 1.7],
+        ["Мобильное приложение iOS и Android", 4.1, "дублирует сайт и Госуслуги"],
+        ["Чат-бот с ИИ-ассистентом", 1.8, "вопросы закрывает FAQ"],
+        ["Свой сервис видеосвязи", 1.2, "есть готовые решения"],
+        ["Поддержка 12 месяцев", 0.6]].each do |label, price, reason| %>
+      <div class="cost-line <%= 'extra' if reason %>">
+        <div><%= label %><%= tag.small(reason) if reason %></div>
+        <span><%= price.to_s.tr(".", ",") %> млн ₽</span>
+      </div>
+    <% end %>
+    <h3 class="cost-line">Можно было не делать <span>7,1 млн ₽</span></h3>
+    <small><a href="https://zakupki.gov.ru/epz/order/extendedsearch/results.html?searchString=0373200041524000187" target="_blank" rel="noopener" class="tk-link tk-external"><span>Найти закупку на сайте госзакупок</span><%= icon "external" %></a></small>
+  </div>
+</section>

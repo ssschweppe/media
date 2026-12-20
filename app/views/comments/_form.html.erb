@@ -1,9 +1,14 @@
-<% field_id = "comment_body_#{parent&.id || "new"}" %>
-<%= form_with model: Comment.new, url: post_comments_path(post.slug), class: "comment-form" do |form| %>
-  <%= form.hidden_field :parent_id, value: parent&.id, id: nil %>
-  <div class="form-field">
-    <%= form.label :body, (parent ? "Ответ" : "Ваш комментарий"), for: field_id %>
-    <%= form.text_area :body, id: field_id, rows: 3, required: true, maxlength: 2000 %>
-  </div>
-  <%= form.submit "Отправить" %>
-<% end %>
+<% editing = local_assigns[:editing] %>
+<% key = "draft-#{post.id}-#{current_user.id}-#{editing ? "edit-#{editing.id}" : parent&.id || "new"}" %>
+<div class="comment-write">
+  <%= form_with model: editing || Comment.new, url: editing ? post_comment_path(post.slug, editing, shown: params[:shown]) : post_comments_path(post.slug, shown: params[:shown]),
+        class: "comment-box", id: key, data: { controller: "comment", action: "turbo:submit-end->comment#done" } do |form| %>
+    <%= form.hidden_field :parent_id, value: parent.parent_id || parent.id, id: nil if parent %>
+    <%= form.text_area :body, id: nil, rows: 1, maxlength: 2000, required: true, placeholder: (parent ? "Напишите ответ…" : "Напишите комментарий…"),
+          aria: { label: "Комментарий" }, data: { comment_target: "text", action: "input->comment#change" } %>
+    <div>
+      <small data-comment-target="counter" role="status">0 / 2 000</small>
+      <button class="tk-button small outlined" data-comment-target="submit" disabled><%= editing ? "Сохранить" : "Отправить" %></button>
+    </div>
+  <% end %>
+</div>

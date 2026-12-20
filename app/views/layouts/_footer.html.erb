@@ -1,0 +1,43 @@
+<%# Подвал F3 (Figma 428:28471): сверху девиз и рассылка, под линией логотип с пояснением и три колонки ссылок, внизу копирайт и документы. %>
+<footer class="tk-footer">
+  <div class="tk-footer-top">
+    <p class="tk-footer-motto">Пишем о стоимости в IT просто и с душой</p>
+    <div class="tk-footer-subscribe">
+      <small>рассылка</small>
+      <p class="tk-footer-lead">Новые разборы раз в неделю</p>
+      <%= render "subscribers/form", subscriber: Subscriber.new, placement: "footer" %>
+    </div>
+  </div>
+  <div class="tk-footer-links">
+    <div class="tk-footer-about">
+      <%= link_to root_path, class: "tk-footer-logo", aria: { label: "Терракот, на главную" } do %>
+        <%= image_tag "ui/imgGroup5.svg", alt: "" %><span>терракот</span>
+      <% end %>
+      <p class="tk-footer-note">Медиа IT-бюро Терракот. Суммы в материалах — ориентир по открытой методике, а не цена конкретной студии.</p>
+    </div>
+    <nav aria-label="Разделы сайта">
+      <small>разделы</small>
+      <%= link_to "Материалы", materials_path %>
+      <%= link_to "Инструменты", checklists_path %>
+      <%= link_to "Вопросы читателей", root_path(anchor: "questions") %>
+      <%= link_to "О проекте", about_path %>
+    </nav>
+    <nav aria-label="Рубрики">
+      <small>рубрики</small>
+      <% UiHelper::SECTIONS.each do |slug, (name, _)| %>
+        <%= link_to name, rubric_path(slug) %>
+      <% end %>
+    </nav>
+    <div class="tk-footer-contacts">
+      <small>связаться</small>
+      <span>Telegram</span>
+      <a href="mailto:редакция@terrakot.media">редакция@terrakot.media</a>
+      <%= link_to "Задать вопрос редакции", new_account_question_path %>
+    </div>
+  </div>
+  <div class="tk-footer-bottom">
+    <small>© <%= Date.current.year %> терракот</small>
+    <span>Политика конфиденциальности</span>
+    <%= link_to "Согласие на обработку персональных данных", consent_document_path %>
+  </div>
+</footer>

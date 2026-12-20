@@ -2,7 +2,7 @@
 <% if post.tags.any? %>
   <ul class="tags">
     <% post.tags.each do |tag| %>
-      <li><%= link_to tag.name, posts_path(tag: tag.name) %></li>
+      <li><%= link_to tag.name, materials_path(tag: tag.name) %></li>
     <% end %>
   </ul>
 <% end %>

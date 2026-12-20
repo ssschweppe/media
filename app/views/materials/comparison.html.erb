@@ -1,0 +1,25 @@
+<% content_for :title, "Сравнение цен" %>
+<section class="tk-story">
+  <h1>Сравнение цен</h1>
+  <p>Пример на учебных данных. Сравниваем проекты одного типа без поправки на сложность и сроки.</p>
+  <%= form_with url: comparison_path, method: :get, class: "byline" do |form| %>
+    <%= form.label :type, "Тип продукта" %>
+    <%= form.collection_select :type, Category.ordered, :slug, :name, selected: @category&.slug %>
+    <%= form.label :price, "Ваша цена, ₽" %>
+    <%= form.number_field :price, min: 1, max: 999999999, required: true, value: @price %>
+    <%= form.submit "Сравнить", class: "tk-chip" %>
+  <% end %>
+  <% if @summary %>
+    <div class="panel">
+      <small>■ Проектов для сравнения: <%= @summary[:count] %></small>
+      <% if @summary[:enough] %>
+        <% delta = @price - @summary[:budget_median] %>
+        <h2><%= delta.zero? ? "Цена совпадает с медианой" : "На #{number_with_delimiter(delta.abs, delimiter: " ")} ₽ #{delta.positive? ? "выше" : "ниже"} медианы" %></h2>
+        <p>Диапазон цен от <%= number_with_delimiter @summary[:budget_min], delimiter: " " %> до <%= number_with_delimiter @summary[:budget_max], delimiter: " " %> ₽.</p>
+      <% else %>
+        <p>Пока мало данных. Для сравнения нужно хотя бы 10 проектов.</p>
+      <% end %>
+    </div>
+    <%= ui :button, label: "Что проверить в смете", href: checklist_path(@category.slug) %>
+  <% end %>
+</section>

@@ -1,0 +1,36 @@
+<% content_for :title, "Вопросы" %>
+<div class="account">
+  <%= render "account/header" %>
+  <% if @questions.empty? %>
+    <div class="account-empty">
+      <div>
+        <h3>Спросите редакцию про свой проект</h3>
+        <p>Например, нормально ли то, что вам предложила студия.<br>Вопрос видят все, но без вашего ника и без названия студии.</p>
+        <%= ui :button, label: "Задать вопрос", href: new_account_question_path %>
+      </div>
+      <%= illustration "SpotCatAnswered" %>
+    </div>
+  <% else %>
+    <div class="account-row">
+      <p>Вопросы, которые вы задавали редакции. Ответ придёт сюда, а материал, который из него вырастет,<br> — в «Под мой проект».</p>
+      <%= link_to "Задать вопрос", new_account_question_path, class: "tk-button small" %>
+    </div>
+    <% @questions.each do |question| %>
+      <% detail = question.question_detail %>
+      <% answered = detail&.best_answer&.status == "visible" %>
+      <% rejected = question.status == "rejected" %>
+      <article class="question-row">
+        <div>
+          <small class="<%= class_names(answered: answered, danger: rejected) %>">
+            <%= meta(answered ? "редакция ответила" : rejected ? "не опубликован" : "на модерации", question.created_at.strftime("%d.%m.%Y")) %>
+          </small>
+          <h3><%= question.title %></h3>
+          <% if rejected %><p class="danger"><%= question.reject_reason %></p>
+          <% elsif detail&.project %><p>проект: <%= detail.project.title %></p><% end %>
+        </div>
+        <% if rejected %><%= link_to "Исправить и отправить", edit_account_question_path(question), class: "tk-button small outlined" %>
+        <% elsif answered %><%= link_to "Читать ответ", account_question_path(question), data: { turbo_prefetch: false }, class: "tk-button small" %><% end %>
+      </article>
+    <% end %>
+  <% end %>
+</div>

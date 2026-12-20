@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_184200) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_161000) do
   create_table "analytics_events", force: :cascade do |t|
     t.integer "scenario_id", null: false
     t.integer "version"
@@ -135,9 +135,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_184200) do
     t.string "status", default: "visible", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "reactions_count", default: 0, null: false
     t.index ["parent_id"], name: "index_comments_on_parent_id"
     t.index ["post_id"], name: "index_comments_on_post_id"
     t.index ["user_id"], name: "index_comments_on_user_id"
+  end
+
+  create_table "editorial_changes", force: :cascade do |t|
+    t.integer "post_id", null: false
+    t.integer "user_id"
+    t.string "event", null: false
+    t.string "status", null: false
+    t.datetime "created_at", null: false
+    t.index ["post_id"], name: "index_editorial_changes_on_post_id"
+    t.index ["user_id"], name: "index_editorial_changes_on_user_id"
   end
 
   create_table "estimate_uploads", force: :cascade do |t|
@@ -226,6 +237,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_184200) do
     t.integer "reactions_count", default: 0, null: false
     t.integer "comments_count", default: 0, null: false
     t.text "search_text"
+    t.boolean "card_ready", default: false, null: false
     t.index ["author_id"], name: "index_posts_on_author_id"
     t.index ["category_id"], name: "index_posts_on_category_id"
     t.index ["kind"], name: "index_posts_on_kind"
@@ -306,6 +318,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_184200) do
     t.integer "article_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "public_title"
     t.index ["article_id"], name: "index_question_details_on_article_id"
     t.index ["best_answer_id"], name: "index_question_details_on_best_answer_id"
     t.index ["post_id"], name: "index_question_details_on_post_id", unique: true
@@ -437,6 +450,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_184200) do
     t.string "kind", default: "customer", null: false
     t.string "bio"
     t.datetime "feed_seen_at"
+    t.datetime "remember_created_at"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["nickname_key"], name: "index_users_on_nickname_key", unique: true
   end
@@ -465,6 +479,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_184200) do
   add_foreign_key "comments", "comments", column: "parent_id"
   add_foreign_key "comments", "posts"
   add_foreign_key "comments", "users", on_delete: :nullify
+  add_foreign_key "editorial_changes", "posts", on_delete: :cascade
+  add_foreign_key "editorial_changes", "users", on_delete: :nullify
   add_foreign_key "estimate_uploads", "projects"
   add_foreign_key "follows", "users"
   add_foreign_key "items", "scenarios"

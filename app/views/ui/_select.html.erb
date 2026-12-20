@@ -1,0 +1,6 @@
+<label for="<%= field %>"><%= label %>
+  <span class="tk-select">
+    <%= select_tag field, choices, include_blank: local_assigns[:blank] %>
+    <%= icon "chevron-down" %>
+  </span>
+</label>

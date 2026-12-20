@@ -1,0 +1,59 @@
+<% content_for :title, "Мои проекты" %>
+<div class="account">
+  <%= render "account/header" %>
+  <% if @primary %>
+    <section class="account-grid">
+      <% @projects.each do |project| %>
+        <article class="account-box <%= 'primary' if project.is_primary? %>">
+          <small><%= project.is_primary? ? "основной проект" : "проект" %></small>
+          <h3><%= project.title %></h3>
+          <ul>
+            <li><%= project.category&.name || "Тип не указан" %></li>
+            <li>Стадия: <%= ProjectStages::STAGES[project.stage].downcase %></li>
+            <li><%= project.budget_max ? "Бюджет #{number_with_delimiter(project.budget_min, delimiter: " ")}–#{number_with_delimiter(project.budget_max, delimiter: " ")} ₽" : "Бюджет пока не знаю" %></li>
+          </ul>
+          <% if (last = project.project_results.max_by(&:created_at)) %>
+            <p>Расчёт от <%= last.created_at.strftime("%d.%m.%Y") %></p>
+          <% end %>
+          <div class="account-actions">
+            <% if project.is_primary? %>
+              <%= link_to materials_path(mine: @posts.any? ? 1 : 0, anchor: "feed"), class: "tk-button small dark" do %><%= @posts.any? ? "Материалы под проект" : "Все материалы" %> <%= icon "arrow-up-right" %><% end %>
+            <% else %>
+              <%= button_to "Сделать основным", primary_account_project_path(project), method: :patch, class: "tk-button outlined" %>
+            <% end %>
+            <%= link_to "Изменить", edit_account_project_path(project), class: project.is_primary? ? "tk-button outlined edit" : "account-action" %>
+          </div>
+        </article>
+      <% end %>
+      <%= link_to new_account_project_path, class: "project-add" do %>
+        <%= icon "plus" %><h3>Добавить проект</h3><p>Основной проект настраивает ленту «Под мой проект»</p>
+      <% end %>
+    </section>
+    <small>подобрано под «<%= @primary.title.downcase %>»</small>
+    <div class="account-row">
+      <h2><%= { "idea" => "Что прочитать до старта", "choosing" => "Что прочитать до подписания договора", "in_progress" => "Что прочитать во время разработки" }.fetch(@primary.stage, "Что прочитать после запуска") %></h2>
+      <%= link_to materials_path(mine: @posts.any? ? 1 : 0, anchor: "feed"), class: "tk-link" do %><%= @posts.any? ? "Все под проект" : "Другие материалы" %> <%= icon "arrow-up-right" %><% end %>
+    </div>
+    <% if @posts.empty? %><p>Пока нет готовых разборов под этот проект.</p><% end %>
+    <div class="account-grid"><% @posts.first(3).each do |post| %><%= ui :material_card, post: post %><% end %></div>
+  <% else %>
+    <section class="account-welcome">
+      <div>
+        <h2>Расскажите о своём проекте</h2>
+        <p>Укажите тип, стадию и бюджет. В «Материалах» появится подборка под ваш проект.</p>
+        <%= link_to "Добавить проект", new_account_project_path, class: "tk-button dark" %>
+      </div>
+      <%= illustration "SpotCatAsk" %>
+    </section>
+    <small>что ещё в кабинете</small>
+    <section class="account-grid">
+      <% [["Подборки","Сохраняйте материалы закладкой, они появятся здесь.","Открыть «Материалы»",materials_path],
+          ["Вопросы редакции","Спросите про свой проект. Ответ придёт сюда и в ленту.","Задать вопрос",new_account_question_path],
+          ["Личные данные","Ник, почта, пароль и рассылка.","Открыть",account_profile_path]].each do |title, text, label, href| %>
+        <article class="account-box"><h3><%= title %></h3><p><%= text %></p>
+          <%= link_to href, class: "tk-link" do %><%= label %><%= icon "arrow-up-right" %><% end %>
+        </article>
+      <% end %>
+    </section>
+  <% end %>
+</div>

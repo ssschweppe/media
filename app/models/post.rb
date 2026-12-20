@@ -64,8 +64,18 @@ class Post < ApplicationRecord
   before_save :set_published_at
   before_save :set_search_text
 
-  # Материалы под проект читателя: его категория или «подходит всем» (без категории),
-  # а те, что отмечены его стадией, поднимаются наверх
+  # Встроенные разборы готовы изначально, у редакционных текстов готовность задаёт автор.
+  def self.ready_condition
+    arel_table[:card_ready].eq(true).or(arel_table[:slug].in(ExamplesHelper::EXAMPLES.keys))
+  end
+
+  scope :openable, -> { published.materials.where(ready_condition) }
+
+  def openable?
+    published? && !question? && (card_ready? || ExamplesHelper::EXAMPLES.key?(slug))
+  end
+
+  # Материалы категории и общие для всех. Совпадение стадии повышает приоритет.
   def self.recommended_for(category_id: nil, stage: nil)
     posts = published.materials
     posts = posts.where(category_id: [ category_id, nil ]) if category_id.present?

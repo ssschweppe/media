@@ -1,6 +1,11 @@
-<% if notice.present? %>
-  <p class="flash flash-notice"><%= notice %></p>
-<% end %>
-<% if alert.present? %>
-  <p class="flash flash-alert"><%= alert %></p>
+<% if notice.present? || alert.present? %>
+  <div class="tk-toasts" data-turbo-temporary>
+    <% { notice: notice, alert: alert }.each do |type, message| %>
+      <% next if message.blank? %>
+      <div class="tk-toast tk-toast-<%= type %>" role="<%= type == :alert ? "alert" : "status" %>" data-controller="toast">
+        <span><%= message %></span>
+        <button type="button" data-action="toast#close" aria-label="Закрыть уведомление">×</button>
+      </div>
+    <% end %>
+  </div>
 <% end %>

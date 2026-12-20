@@ -1,0 +1,29 @@
+<%# «Под мой проект» — капсула того же вида, что поиск и выпадающие списки, в одном ряду с ними.
+    Есть ответы: слева переключатель включает и выключает подбор, справа стрелка открывает карточку с вопросами.
+    Ответов нет: вся капсула открывает карточку. Что именно подобрано, видно в строке под поиском. %>
+<% active = @filters[:mine] == "1" %>
+<% prefix = local_assigns.fetch(:prefix, "match") %>
+<% if @match %>
+  <div class="tk-project-pill <%= "on" if active %>">
+    <%= link_to filters_path({ mine: active ? 0 : 1, remember_mine: 1 }, without: [ :limit ]),
+          class: class_names("tk-toggle", on: active), role: "switch", aria: { checked: active, label: "Под мой проект" },
+          title: match_summary,
+          data: { turbo_prefetch: false, turbo_frame: "catalog", turbo_action: "advance", action: "keydown.space->catalog#toggleProject:prevent" } do %>
+      <span class="tk-switch" aria-hidden="true"></span>
+      <span class="project-caption">Под мой проект<small><%= [@match["project_id"] ? match_category_name : @project&.title || match_category_name, MaterialsHelper::MATCH_STAGES[match_stage(@match["stage"])]].compact.join(" | ") %></small></span>
+    <% end %>
+    <details class="tk-toggle-menu" data-catalog-target="menu" <%= "open" if params[:setup] == "1" && prefix == "match" %>>
+      <summary aria-label="Изменить проект: <%= match_summary %>"><%= icon "chevron-down" %></summary>
+      <div class="tk-popover"><%= ui :match_form, prefix: prefix %></div>
+    </details>
+  </div>
+<% else %>
+  <details class="tk-toggle-menu tk-project-pill" data-catalog-target="menu" <%= "open" if params[:setup] == "1" && prefix == "match" %>>
+    <summary class="tk-toggle" aria-label="Под мой проект: ответить на два вопроса">
+      <span class="tk-switch" aria-hidden="true"></span>
+      <span class="project-caption">Под мой проект<small>подобрать под ваш проект</small></span>
+      <%= icon "chevron-down" %>
+    </summary>
+    <div class="tk-popover"><%= ui :match_form, prefix: prefix %></div>
+  </details>
+<% end %>

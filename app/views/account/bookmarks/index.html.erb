@@ -1,0 +1,29 @@
+<% content_for :title, "Подборки" %>
+<div class="account">
+  <%= render "account/header" %>
+  <% if @posts.any? %>
+    <div class="account-row filters-saved">
+      <nav class="account-tabs" aria-label="Рубрики">
+        <%= ui :chip, label: "Все", count: @counts.values.sum, selected: !@rubric, href: account_bookmarks_path(sort: params[:sort]) %>
+        <% @rubrics.each do |rubric| %>
+          <%= ui :chip, label: rubric.name, count: @counts[rubric.id], selected: @rubric == rubric, href: account_bookmarks_path(rubric: rubric.slug, sort: params[:sort]) %>
+        <% end %>
+      </nav>
+      <%= link_to account_bookmarks_path(rubric: @rubric&.slug, sort: params[:sort] == "old" ? "new" : "old"), class: "tk-chip" do %>
+        <%= params[:sort] == "old" ? "Сначала старые" : "Сначала новые" %><%= icon "chevron-down" %>
+      <% end %>
+    </div>
+    <div class="account-grid">
+      <% @posts.each do |post| %><%= ui :material_card, post: post %><% end %>
+    </div>
+    <small>Подборка видна только вам. Чтобы убрать материал, нажмите закладку ещё раз.</small>
+  <% else %>
+    <section class="account-empty">
+      <div><h3>Здесь будут сохранённые материалы</h3>
+        <p>Сохраняйте материалы закладкой, они появятся здесь.</p>
+        <%= link_to materials_path, class: "tk-link" do %>Открыть «Материалы» <%= icon "arrow-up-right" %><% end %>
+      </div>
+      <%= illustration "SpotCatBookmark" %>
+    </section>
+  <% end %>
+</div>

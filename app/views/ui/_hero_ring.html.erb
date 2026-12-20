@@ -1,0 +1,54 @@
+  <div class="hero dark cat-color" data-v="stage" data-controller="hero-ring" data-cards="<%= (1..6).map { |i| asset_path("ring/#{i}.svg") }.to_json %>">
+    <div class="stage" id="stage">
+      <svg class="dots" aria-hidden="true">
+        <defs>
+          <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+            <circle cx="11" cy="11" r="1.5" style="fill:var(--dot)"/>
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#dots)"/>
+      </svg>
+
+      <!-- пол «Сцены»: отдельный слой, фрейм его не обрезает -->
+      <svg class="under" id="under" viewBox="0 0 1172 876" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+        <g id="guides"></g>
+        <path id="floor"/>
+        <g id="pie" stroke-linejoin="round" stroke-linecap="round"></g>
+        <g id="shadows" stroke="none"></g>
+      </svg>
+
+      <svg class="scene" id="scene" viewBox="0 0 1172 876" preserveAspectRatio="xMidYMin slice" role="img" aria-label="Кот-маскот Терракота, вокруг которого по кольцу вращаются листы смет">
+        <defs>
+          <clipPath id="lensL"><path d="M29.8 27.35L27 41.48L41 38.98L43.25 27.35Z"/></clipPath>
+          <clipPath id="lensR"><path d="M50.45 26.47L65.41 24.09L62 37.48L49 38.98Z"/></clipPath>
+        </defs>
+
+        <g fill="none" stroke="#030303" stroke-linejoin="round" stroke-linecap="round">
+          <path id="ringBack" stroke-width="6"/>
+          <g id="back"></g>
+        </g>
+
+        <!-- КОТ (геометрия знака, масштаб из макета) -->
+        <g id="cat" stroke="#030303" stroke-width="1.15" stroke-linejoin="miter" stroke-miterlimit="8">
+          <!-- туловище для направления «Сцена» -->
+          <path id="body" d="M18 56L8 120H74L62 53Z" fill="#FA5C1A"/>
+          <g id="head">
+            <path d="M16.5 59.98L26 7.98L40 24.48L53 3.98L63 54.98Z" fill="#FA5C1A"/>
+            <g id="face">
+              <path d="M29.8 27.35L27 41.48L41 38.98L43.25 27.35Z" fill="#FFFFFF" stroke="none"/>
+              <path d="M50.45 26.47L65.41 24.09L62 37.48L49 38.98Z" fill="#FFFFFF" stroke="none"/>
+              <g clip-path="url(#lensL)"><rect id="pupilL" x="34.3" y="33" width="3.4" height="6.4" rx=".5" fill="#030303" stroke="none"/></g>
+              <g clip-path="url(#lensR)"><rect id="pupilR" x="51.8" y="32" width="3.4" height="6.4" rx=".5" fill="#030303" stroke="none"/></g>
+              <path d="M0 25.98C2.4 25.98 20.67 27.31 29.5 27.98C28.33 32.65 26.2 41.88 27 41.48C27.8 41.08 36.67 39.65 41 38.98L43.5 27.98L50.5 26.98L49 38.98L62 37.48L66 23.48L56.44 23.03" fill="none"/>
+              <path id="nose" d="M38.75 50.48L44.75 46.48L50.75 50.48" fill="none"/>
+            </g>
+          </g>
+        </g>
+
+        <g fill="none" stroke="#030303" stroke-linejoin="round" stroke-linecap="round">
+          <path id="ringFront" stroke-width="6"/>
+          <g id="front"></g>
+        </g>
+      </svg>
+    </div>
+  </div>

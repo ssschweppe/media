@@ -1,0 +1,16 @@
+<% content_for :title, "Вопросы читателей" %>
+<h1>Вопросы читателей</h1>
+<nav class="admin-filter admin-actions">
+  <% { "waiting" => "Ждут ответа", "answered" => "Отвечены", "rejected" => "На доработке" }.each do |key, name| %>
+    <%= link_to_unless @filter == key, name, admin_questions_path(filter: key) %>
+  <% end %>
+</nav>
+<% @questions.each do |question| %>
+  <article class="admin-entry">
+    <small><%= [question.updated_at.strftime("%d.%m.%Y"), question.category&.name, Post::STAGES[question.question_detail&.stage]].compact.join(" · ") %></small>
+    <h2><%= link_to question.title, admin_question_path(question, filter: @filter, page: @page) %></h2>
+    <p><%= truncate(question.body, length: 170) %></p>
+  </article>
+<% end %>
+<% if @questions.empty? %><p>В этой очереди пока нет вопросов.</p><% end %>
+<%= render "admin/pagination" %>

@@ -1,0 +1,14 @@
+ru:
+  devise:
+    failure:
+      invalid: "Неверная почта или пароль"
+      not_found_in_database: "Неверная почта или пароль"
+      last_attempt: "Неверная почта или пароль"
+      locked: "Слишком много попыток. Попробуйте через 15 минут."
+      unauthenticated: "Войдите, чтобы продолжить."
+    sessions:
+      signed_in: "Вы вошли в аккаунт"
+      signed_out: "Вы вышли из аккаунта"
+    registrations:
+      signed_up: "Аккаунт создан"
+      destroyed: "Аккаунт удалён"

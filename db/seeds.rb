@@ -2,7 +2,6 @@ SEEDS_DIR = Rails.root.join("db/seeds")
 COVERS_DIR = Rails.root.join("public/autoupload/post_covers")
 
 def seed
-  clean_uploads_folder
   create_admin
   create_rubrics
   create_categories
@@ -15,10 +14,6 @@ def seed
   create_price_reports
 end
 
-def clean_uploads_folder
-  FileUtils.rm_rf(Rails.root.join("public/uploads"))
-  puts "Uploads folder just cleaned"
-end
 
 def create_admin
   user = User.create!(email: "admin@example.com", nickname: "Редакция", password: ENV.fetch("ADMIN_PASSWORD"), role: "admin")
@@ -142,3 +137,4 @@ def read_post_body(slug)
 end
 
 seed
+require_relative "seeds/catalog"

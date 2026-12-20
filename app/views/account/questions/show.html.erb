@@ -1,0 +1,10 @@
+<article class="account">
+  <%= link_to "Мои вопросы", account_questions_path, class: "tk-link" %>
+  <h1><%= @question.title %></h1>
+  <p><%= @question.body %></p>
+  <% if @answer&.status == "visible" %>
+    <section class="account-box">
+      <h2>Ответ редакции</h2><%= markdown(@answer.body) %>
+    </section>
+  <% end %>
+</article>

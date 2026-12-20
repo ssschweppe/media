@@ -1,0 +1,36 @@
+<%# Поповер «Под мой проект» (Figma 317:20899): два вопроса чипами S и одна кнопка.
+    Закрывается крестиком, кликом мимо и Esc. Ответы отправляются в каталог на этой же странице:
+    тоггл включается, лента фильтруется, перехода нет. %>
+<% prefix = local_assigns.fetch(:prefix, "match") %>
+<% current_stage = match_stage(@match&.dig("stage") || cookies.signed[match_cookie(:tk_match_stage)]) %>
+<%= form_with url: match_profile_path(rubric: @slug, filters: @filters.except(:mine, :limit).to_h), method: :patch, class: "tk-popover-form",
+      data: { turbo_frame: "catalog", turbo_action: "advance" } do |form| %>
+  <div class="tk-popover-head">
+    <p class="tk-popover-title">Под ваш проект</p>
+    <button type="button" class="tk-icon-button" data-action="catalog#close" aria-label="Закрыть"><%= icon "close" %></button>
+  </div>
+  <fieldset>
+    <legend>Что вы делаете?</legend>
+    <div class="tk-choice">
+      <% Category.ordered.each do |category| %>
+        <label class="tk-chip-s">
+          <%= form.radio_button :category_id, category.id, checked: @match && @match["category_id"].to_i == category.id, id: "#{prefix}_category_#{category.id}", required: true %>
+          <span><%= category.name %></span>
+        </label>
+      <% end %>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>На какой вы стадии?</legend>
+    <div class="tk-choice">
+      <% MaterialsHelper::MATCH_STAGES.each do |stage, label| %>
+        <label class="tk-chip-s">
+          <%= form.radio_button :stage, stage, checked: current_stage == stage, id: "#{prefix}_stage_#{stage}", required: true %>
+          <span><%= label %></span>
+        </label>
+      <% end %>
+    </div>
+  </fieldset>
+  <% if @project %><%= link_to "Изменить проект в кабинете", edit_account_project_path(@project), data: { turbo_frame: "_top" }, class: "tk-link" %><% end %>
+  <%= form.button "Показать материалы", class: "tk-button small" %>
+<% end %>

@@ -1,16 +1,15 @@
 <% content_for :title, "Посты" %>
-
 <div class="admin-title">
   <h1>Посты</h1>
   <%= link_to "Новый пост", new_admin_post_path, class: "button" %>
 </div>
-
-<%# Фильтр по статусу: ?status=draft и т. д. %>
-<nav class="admin-filter">
-  <%= link_to_unless params[:status].blank?, "Все", admin_posts_path %>
-  <% Post::STATUSES.each do |status, name| %>
-    · <%= link_to_unless params[:status] == status, name, admin_posts_path(status: status) %>
-  <% end %>
-</nav>
-
+<%= form_with url: admin_posts_path, method: :get, class: "admin-search" do |f| %>
+  <label>Поиск по материалам<%= f.search_field :q, value: params[:q], maxlength: 120, placeholder: "Заголовок, текст или slug" %></label>
+  <label>Статус<%= f.select :status, Post::STATUSES.invert, include_blank: "Все", selected: params[:status] %></label>
+  <label>Тип<%= f.select :kind, Post::KINDS.invert, include_blank: "Все", selected: params[:kind] %></label>
+  <label>Рубрика<%= f.collection_select :rubric_id, Rubric.ordered, :id, :name, include_blank: "Все", selected: params[:rubric_id] %></label>
+  <%= f.submit "Найти" %>
+  <%= link_to "Сбросить", admin_posts_path %>
+<% end %>
 <%= render "admin/posts_table", posts: @posts %>
+<%= render "admin/pagination" %>

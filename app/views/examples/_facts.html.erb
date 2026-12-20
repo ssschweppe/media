@@ -1,0 +1,10 @@
+<%# facts: [[подпись, число, пояснение, orange?], …] %>
+<div class="mat-facts <%= local_assigns[:css] %>">
+  <% facts.each do |label, value, text, orange| %>
+    <div class="mat-fact <%= "orange" if orange %>">
+      <small>■ <%= label %></small>
+      <strong class="<%= "long" if strip_tags(value.to_s).size > 14 %>"><%= value %></strong>
+      <p><%= text %></p>
+    </div>
+  <% end %>
+</div>

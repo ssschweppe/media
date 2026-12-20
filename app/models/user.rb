@@ -3,7 +3,15 @@ class User < ApplicationRecord
   # registerable: регистрация читателей
   # lockable: пауза после неверных паролей
   # validatable: проверка формата email и длины пароля
-  devise :database_authenticatable, :registerable, :lockable, :validatable
+  devise :database_authenticatable, :registerable, :lockable, :validatable, :rememberable
+
+  attr_accessor :consent
+  validates :consent, acceptance: { accept: "1", allow_nil: false, message: "Подтвердите согласие" }, if: :registering?
+  attr_writer :registering
+
+  def registering?
+    @registering
+  end
 
   ROLES = %w[user admin].freeze
   KINDS = %w[customer developer].freeze
@@ -31,7 +39,15 @@ class User < ApplicationRecord
   validates :bio, length: { maximum: 300 }
   validate :nickname_is_free
 
+  def new_answer
+    posts.questions.published.joins(question_detail: :best_answer)
+      .where(answers: { status: "visible" }).where("answers.updated_at > ?", feed_seen_at || Time.at(0))
+      .where.not(id: viewings.where("viewings.viewed_at >= answers.updated_at").select(:post_id))
+      .order("answers.updated_at DESC", id: :desc).first
+  end
+
   def admin?
+
     role == "admin"
   end
 

@@ -1,35 +1,25 @@
 <% content_for :title, "Регистрация" %>
-
-<h1>Регистрация</h1>
-
-<%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { class: "admin-form auth-form" }) do |f| %>
-  <%= render "admin/form_errors", record: resource %>
-
-  <div class="form-field">
-    <%= f.label :nickname %>
-    <%= f.text_field :nickname, autofocus: true, autocomplete: "nickname", maxlength: 30 %>
-    <p class="hint">Его видят другие читатели. Почта нигде не показывается</p>
-  </div>
-
-  <div class="form-field">
-    <%= f.label :email %>
-    <%= f.email_field :email, autocomplete: "email" %>
-  </div>
-
-  <div class="form-field">
-    <%= f.label :password %>
-    <%= f.password_field :password, autocomplete: "new-password" %>
-    <% if @minimum_password_length %>
-      <p class="hint">Минимум <%= @minimum_password_length %> символов</p>
+<section class="auth-stage <%= 'with-error' if resource.errors.any? %>" data-controller="auth">
+  <div>
+    <small>■ кабинет</small>
+    <h1>Заведите свой проект</h1>
+    <p class="account-lead">В кабинете можно создать проект, сохранить материалы и задать вопрос редакции.</p>
+    <%= form_for resource, as: resource_name, url: registration_path(resource_name), html: { class: "auth-panel", data: { turbo: false, action: "submit->auth#submit pageshow@window->auth#reset turbo:before-cache@document->auth#reset" } } do |f| %>
+      <% taken = resource.errors.of_kind?(:nickname, :taken) %>
+      <%= ui :field, f: f, field: :nickname, label: "Ник",
+            error: taken ? "Ник занят. Попробуйте #{available_nickname(resource.nickname)}" : nil,
+            options: { required: true, maxlength: 30, autocomplete: "nickname" } %>
+      <%= ui :field, f: f, field: :email, type: :email, label: "Почта",
+            error: resource.errors.of_kind?(:email, :taken) ? safe_join(["Эта почта уже зарегистрирована. ", link_to("Войти?", new_user_session_path)]) : nil,
+            options: { required: true, autocomplete: "email" } %>
+      <%= ui :field, f: f, field: :password, type: :password, label: "Пароль", hint: "Не короче 6 символов",
+            options: { required: true, autocomplete: "new-password" } %>
+      <%= ui :checkbox, f: f, field: :consent, options: { required: true, data: { auth_target: "consent", action: "auth#toggle" } },
+            label: safe_join(["Согласен на ", link_to("обработку персональных данных", consent_document_path, target: "_blank", rel: "noopener")]) %>
+      <% if resource.errors[:consent].any? %><p class="tk-error"><%= resource.errors[:consent].first %></p><% end %>
+      <%= f.button "Создать аккаунт", class: "tk-button", data: { auth_target: "submit", turbo_submits_with: "Создаём…" } %>
+      <p>Уже есть аккаунт? <%= link_to "Войти", new_user_session_path %></p>
     <% end %>
   </div>
-
-  <div class="form-field">
-    <%= f.label :password_confirmation %>
-    <%= f.password_field :password_confirmation, autocomplete: "new-password" %>
-  </div>
-
-  <%= f.submit "Зарегистрироваться" %>
-<% end %>
-
-<%= render "devise/shared/links" %>
+  <div class="auth-scene"><%= illustration "HeroRegister" %></div>
+</section>

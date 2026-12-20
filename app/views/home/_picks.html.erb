@@ -1,0 +1,64 @@
+<% stages = { "idea" => "Пока только идея", "choosing" => "Выбираю подрядчика",
+              "in_progress" => "Проект в работе", "launched" => "Уже запущен", "done" => "Уже запущен", "support" => "Поддержка" } %>
+<turbo-frame id="project" class="home-picks" target="_top">
+  <div class="picks-sidebar">
+    <% if @project %>
+      <%= render "home/picks_project", stage: stages[@stage] %>
+    <% else %>
+      <header class="picks-intro">
+        <div>
+          <small>■ под ваш проект</small>
+          <% if current_user %>
+            <h2>Подборка для вас</h2>
+            <p><%= @history ? "Собрали по тому, что вы читали и сохраняли. Расскажите о проекте, и подборка станет точнее." : "Выберите стадию проекта. Выбор сохранится." %></p>
+          <% else %>
+            <h2>Подберём материалы под ваш&nbsp;проект</h2>
+            <p>Отметьте, на каком вы этапе, и мы покажем, что важно знать именно сейчас.</p>
+          <% end %>
+        </div>
+        <% unless @history %>
+          <nav aria-label="Стадия проекта" class="stage-list">
+            <% stages.slice("idea", "choosing", "in_progress", "launched").each do |value, name| %>
+              <%= link_to name, root_path(stage: value), data: { turbo_frame: "project", turbo_prefetch: false },
+                    class: class_names(current: @stage == value), aria: { current: (@stage == value ? "true" : nil) } %>
+            <% end %>
+          </nav>
+        <% end %>
+      </header>
+    <% end %>
+  </div>
+  <div class="picks-content">
+    <% personal = @project && @picks.any? %>
+    <%= link_to materials_path(mine: personal ? 1 : 0, anchor: "feed"), class: "tk-link section-more" do %>
+      <%= personal ? "Все материалы под проект" : "Ко всем материалам" %><%= icon "arrow-up-right" %>
+    <% end %>
+    <% if @picks.any? %>
+      <div class="picks-cards">
+        <%= render partial: "home/pick", collection: @picks, as: :post %>
+      </div>
+    <% end %>
+    <% if @picks.size < 2 && @latest.any? %>
+      <p><%= "Пока нет новых материалов для этой подборки." if @picks.empty? %>
+        <%= link_to "Посмотреть другие разборы", "#latest", class: "tk-link" %></p>
+    <% end %>
+    <% if @project %>
+      <% if @stage_picks.any? %>
+        <div class="picks-more">
+          <small>■ ещё на вашей стадии</small>
+          <%= render partial: "home/pick", collection: @stage_picks, as: :post, locals: { compact: true } %>
+        </div>
+      <% end %>
+    <% else %>
+      <aside class="cta-line">
+        <% if current_user %>
+          <p>Есть проект? Добавьте его, чтобы мы подобрали материалы по типу и стадии.</p>
+          <%= ui :button, label: "Добавить проект", href: new_account_project_path %>
+        <% else %>
+          <p>Хотите, чтобы подборка учитывала ваш проект целиком? Расскажите о нём, это 2 вопроса.</p>
+          <%= ui :button, label: "Рассказать о проекте", href: materials_path(setup: 1, anchor: "feed") %>
+        <% end %>
+      </aside>
+    <% end %>
+  </div>
+  <%= turbo_stream.replace "latest", partial: "home/latest" if turbo_frame_request? %>
+</turbo-frame>

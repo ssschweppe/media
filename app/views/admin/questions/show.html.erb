@@ -1,0 +1,35 @@
+<% content_for :title, "Ответ редакции" %>
+<%= link_to "К вопросам", admin_questions_path(filter: params[:filter], page: params[:page]) %>
+<article class="admin-entry">
+  <%= render "admin/post_status", post: @question %>
+  <h1><%= @question.title %></h1>
+  <p><%= [@question.category&.name, Post::STAGES[@detail&.stage]].compact.join(" · ") %></p>
+  <%= simple_format(h(@question.body)) %>
+  <% if @question.reject_reason.present? %><p>Причина возврата · <%= @question.reject_reason %></p><% end %>
+</article>
+<%= render "admin/form_errors", record: @question %>
+<%= form_with url: admin_question_path(@question, params.permit(:filter, :page)), method: :patch, class: "admin-form" do |f| %>
+  <h2>Публичная версия</h2>
+  <p>На главной появятся формулировка ниже и ваш ответ. Уберите имена, контакты и частные сведения о проекте.</p>
+  <div class="form-field">
+    <%= f.label :public_title, "Вопрос для публикации" %>
+    <%= f.text_area :public_title, value: @public_title, rows: 2, required: true %>
+  </div>
+  <div class="form-field">
+    <%= f.label :answer, "Ответ редакции" %>
+    <%= f.text_area :answer, value: @body, rows: 7, maxlength: 3000, required: true %>
+  </div>
+  <%= f.button @question.published? && @answer ? "Обновить ответ" : "Опубликовать ответ", name: "decision", value: "publish", class: "button" %>
+<% end %>
+<% if @question.published? %>
+  <%= button_to "Снять с публикации", admin_question_path(@question, params.permit(:filter, :page)), method: :patch, params: { decision: "withdraw" }, class: "link-button link-danger", form: { data: { turbo_confirm: "Снять вопрос и ответ с публикации?" } } %>
+<% end %>
+<%= form_with url: admin_question_path(@question, params.permit(:filter, :page)), method: :patch, class: "admin-form" do |f| %>
+  <h2>Вернуть на доработку</h2>
+  <div class="form-field">
+    <%= f.label :reason, "Что нужно уточнить автору" %>
+    <%= f.text_area :reason, value: @reason, rows: 3, required: true %>
+  </div>
+  <%= f.button "Вернуть автору", name: "decision", value: "reject", class: "button" %>
+<% end %>
+<%= render "admin/changes", post: @question %>

@@ -1,0 +1,16 @@
+<% content_for :title, "Задать вопрос" %>
+<section class="question-page">
+  <%= link_to "Мои вопросы", account_questions_path, class: "tk-link" %>
+  <h1>Задать вопрос</h1>
+  <%= form_with model: @question, url: @question.persisted? ? account_question_path(@question) : account_questions_path, class: "question-form" do |f| %>
+    <%= ui :field, f: f, field: :title, label: "Вопрос", options: { required: true } %>
+    <%= ui :select, field: :project_id, label: "О каком проекте", blank: "Без проекта",
+          choices: options_from_collection_for_select(current_user.projects, :id, :title, params.fetch(:project_id, @question.question_detail&.project_id)) %>
+    <label>Что важно знать редакции
+      <%= f.text_area :body, required: true, rows: 4 %>
+    </label>
+    <% if @question.errors.any? %><p class="tk-error"><%= @question.errors.full_messages.to_sentence %></p><% end %>
+    <p>После проверки вопрос может появиться в медиа. Не указывайте личные данные и название студии.</p>
+    <%= f.button "Отправить редакции", class: "tk-button" %>
+  <% end %>
+</section>

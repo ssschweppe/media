@@ -1,0 +1,11 @@
+<section class="home-section" id="latest">
+  <header class="section-head">
+    <small>■ новое</small>
+    <h2><%= current_user ? "Новое в Терракоте" : "Новые материалы" %></h2>
+  </header>
+  <div class="tk-feed">
+    <% @latest.each do |post| %>
+      <%= ui :material_card, post: post %>
+    <% end %>
+  </div>
+</section>

@@ -1,48 +1,59 @@
 <% content_for :title, @post.title %>
-
-<div class="page">
-  <article class="article">
-    <header class="article-header">
-      <p class="article-meta">
-        <%= @post.rubric.name %>
-        <% if @post.category %>
-          · <%= @post.category.name %>
-        <% end %>
-        <% if @post.published_at %>
-          · <%= time_tag @post.published_at, l(@post.published_at, format: :date) %>
-        <% end %>
-      </p>
-
-      <h1><%= @post.title %></h1>
-
-      <% if @post.lead.present? %>
-        <p class="article-lead"><%= @post.lead %></p>
-      <% end %>
-    </header>
-
-    <% if @post.cover.present? %>
-      <%= image_tag @post.cover.url, alt: "", class: "article-cover" %>
+<% if @preview %>
+  <p class="account-note">Предпросмотр. Изменения не сохранены.</p>
+<% end %>
+<% if (example = example_for(@post)) %>
+<%= render "examples/page", example: example %>
+<% else %>
+<article class="tk-story">
+  <nav class="tk-crumbs" aria-label="Хлебные крошки">
+    <%= link_to "главная", root_path %>　/　<%= link_to "материалы", materials_path %>　/　<%= link_to_if UiHelper::SECTIONS.key?(@post.rubric.slug), @post.rubric.name.downcase, rubric_path(@post.rubric.slug) %>
+  </nav>
+  <small>■ <%= meta @post.kind_name.downcase, "#{(@post.body.split.size / 180.0).ceil} мин" %></small>
+  <h1><%= @post.title %></h1>
+  <h3><%= @post.lead %></h3>
+  <div class="byline">
+    <small><%= @post.author&.nickname || "Редакция" %></small>
+    <% if @post.published_at %><small><%= time_tag @post.published_at, l(@post.published_at, format: :date) %></small><% end %>
+    <% if @preview %>
+      <button type="button" class="tk-chip" disabled>Сохранить</button>
+    <% elsif !user_signed_in? %>
+      <%= button_to "Сохранить", bookmarks_path(post_id: @post.id), class: "tk-chip" %>
+    <% elsif @bookmark %>
+      <%= button_to "Убрать из сохранённого", bookmark_path(@bookmark), method: :delete, class: "tk-chip" %>
+    <% else %>
+      <%= button_to "Сохранить", bookmarks_path(post_id: @post.id), class: "tk-chip" %>
     <% end %>
-
-    <div class="article-body">
+  </div>
+  <div class="tk-cover">
+    <%= cover_image(@post.rubric.slug) %>
+  </div>
+  <div class="article-body">
+    <%= ui :quiz, post: @post if %w[primer-testy quiz-app quiz-landing quiz-reserve quiz-first quiz-stage quiz-terms].include?(@post.slug) %>
+    <% if @post.slug == "dentist" %>
+      <div class="tk-questions">
+        <%= ui :question_item, title: "Узнать стоимость при ставке 2 000 ₽/ч", answer: @post.body, href: rubric_path("testy", anchor: "feature"), link_label: "Пройти тест из восьми вопросов" %>
+      </div>
+    <% else %>
       <%= markdown(@post.body) %>
-    </div>
-
-    <%= render "posts/tags", post: @post %>
-
-    <% if (linked = @post.linked_posts.select(&:published?)).any? %>
-      <aside class="article-next">
-        <h2>Дальше</h2>
-        <ul>
-          <% linked.each do |post| %>
-            <li><%= link_to post.title, post_path(post.slug) %></li>
-          <% end %>
-        </ul>
-      </aside>
     <% end %>
-  </article>
+    <%= render "posts/tags", post: @post %>
+  </div>
+  <aside class="panel orange">
+    <h2>Проверка сметы</h2>
+    <button class="tk-button" disabled>Скоро</button>
+  </aside>
+  <% @linked = @stage_posts if @stage_posts.present? %>
+  <% if @linked.any? %>
+    <h2><%= @stage_posts.present? ? "Дальше на вашей стадии" : "Читать дальше" %></h2>
+    <section class="tk-feed">
+      <% @linked.each do |post| %>
+        <%= ui :material_card, post: post %>
+      <% end %>
+    </section>
+  <% end %>
 
-  <%= render "comments/section", post: @post, comments: @comments %>
+</article>
+<% end %>
 
-  <p class="article-back"><%= link_to "← Все разборы", posts_path %></p>
-</div>
+<%= render "comments/section", post: @post, comments: @comments unless @preview %>

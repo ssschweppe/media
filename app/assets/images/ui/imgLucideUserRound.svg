@@ -1,0 +1,14 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="lucide/user-round" clip-path="url(#clip0_0_1052)">
+<rect id="Rectangle 374" x="1.5" y="1.5" width="33" height="33" stroke-width="2" stroke="white"/>
+<g id="Vector">
+<path d="M18 22.3333C21.6244 22.3333 24.5625 19.3486 24.5625 15.6667C24.5625 11.9848 21.6244 9 18 9C14.3756 9 11.4375 11.9848 11.4375 15.6667C11.4375 19.3486 14.3756 22.3333 18 22.3333Z" fill="white"/>
+<path d="M18 22.3333C21.6244 22.3333 24.5625 19.3486 24.5625 15.6667C24.5625 11.9848 21.6244 9 18 9C14.3756 9 11.4375 11.9848 11.4375 15.6667C11.4375 19.3486 14.3756 22.3333 18 22.3333ZM18 22.3333C20.7848 22.3333 23.4555 23.4571 25.4246 25.4575C27.3938 27.4579 28.5 30.171 28.5 33M18 22.3333C15.2152 22.3333 12.5445 23.4571 10.5754 25.4575C8.60625 27.4579 7.5 30.171 7.5 33" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="white"/>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_0_1052">
+<rect width="36" height="36" fill="white"/>
+</clipPath>
+</defs>
+</svg>

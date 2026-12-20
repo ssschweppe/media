@@ -16,7 +16,7 @@
             <strong><%= block.title %></strong>
           </label>
           <p class="article-meta">
-            <%= block.level_name %><% if block.hint.present? %> · в смете: <%= block.hint %><% end %>
+            <%= block.level_name %><% if block.hint.present? %>, в смете: <%= block.hint %><% end %>
           </p>
           <% if block.why_it_matters.present? %>
             <p><%= block.why_it_matters %></p>

@@ -1,0 +1,13 @@
+<%# dropdown v2: кнопка-капсула со стрелкой, список открывается поверх контента и не раздвигает блок.
+    Выбранный фильтр — белая заливка. Ссылки перегружают только каталог, страница остаётся на месте. %>
+<% label, options = filter_options.fetch(field) %>
+<% selected = @filters[field] %>
+<details class="tk-dropdown <%= "active" if selected %>" data-catalog-target="menu">
+  <summary><%= label %><%= count_badge 1 if selected %><%= icon "chevron-down" %></summary>
+  <ul>
+    <li><%= link_to "Все", filters_path(without: [ field, :limit ]), class: class_names(current: !selected), data: { turbo_frame: "catalog", turbo_action: "advance" } %></li>
+    <% options.each do |name, value| %>
+      <li><%= link_to name, filters_path({ field => value }, without: [ :limit ]), class: class_names(current: selected == value), aria: { current: (selected == value ? "true" : nil) }, data: { turbo_frame: "catalog", turbo_action: "advance" } %></li>
+    <% end %>
+  </ul>
+</details>

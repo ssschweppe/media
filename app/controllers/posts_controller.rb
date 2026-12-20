@@ -1,14 +1,10 @@
 class PostsController < ApplicationController
-  # На сайте только опубликованные материалы. Черновики и архив видны в админке.
-  # Список можно отфильтровать по тегу: /posts?tag=...
   def index
-    @tag = params[:tag].presence
-    @posts = Post.published.materials.latest.includes(:rubric, :category, :tags)
-    @posts = @posts.tagged_with(@tag) if @tag
+    redirect_to materials_path(params.permit(:tag, :q)), status: :moved_permanently
   end
 
   def show
-    @post = Post.published.materials.find_by!(slug: params.expect(:slug))
-    @comments = @post.comments.top_level.order(:created_at).includes(:user, replies: :user)
+    post = Post.published.materials.find_by!(slug: params.expect(:slug))
+    redirect_to material_path(post.rubric.slug, post.slug), status: :moved_permanently
   end
 end

@@ -1,33 +1,43 @@
-<%# Заглушка сайта (splash). Макеты: splash/desktop и splash/mobile в Figma %>
-<div class="splash">
-  <header class="splash-header l-container">
-    <p class="t-label">■ Скоро запуск</p>
-    <%= link_to about_path, class: "nav-link" do %>
-      О проекте <%= render "landing/arrow" %>
+<section class="home-hero">
+  <h1>Расскажем, как <br>складывается <br><em>цена сайтов <br>и&nbsp;приложений</em></h1>
+  <div class="home-stage"><%= ui :hero_ring %></div>
+  <nav aria-label="На главной">
+    <% { "Под мой проект" => "project", "Новые материалы" => "latest", "Инструменты" => "tools", "Вопросы читателей" => "questions" }.each do |label, id| %>
+      <%= link_to "##{id}" do %>
+        <%= label %><%= icon "arrow-down" %>
+      <% end %>
     <% end %>
+  </nav>
+
+</section>
+<%= render "picks" %>
+<%= render "latest" %>
+<section class="home-section" id="tools">
+  <header class="section-head">
+    <small>■ инструменты</small>
+    <h2>Посчитать и проверить самому</h2>
+    <p>Готовим два инструмента для работы со сметой.</p>
   </header>
-
-  <main class="splash-main l-container">
-    <div class="splash-content">
-      <div class="splash-intro">
-        <%= render "landing/logo", tag_name: :h1, modifier: "logo--splash" %>
-        <p class="splash-subtitle">
-          Медиа<span class="only-d">-сервис</span> о том, из чего складывается стоимость разработки сайтов и приложений
-        </p>
-      </div>
-
-      <section class="subscribe-card" aria-label="Подписка на рассылку">
-        <p class="t-label">■ Узнать о запуске первыми</p>
-        <%= render "subscribers/form", subscriber: Subscriber.new, placement: "splash" %>
-      </section>
+  <div class="tool-pair">
+    <%= ui :tool_card, title: "Проверка сметы", text: "Поможет проверить, что входит в предложение студии.", illustration: "Check", label: "Проверить смету", href: checklists_path %>
+    <%= ui :tool_card, title: "Сравнение цен", text: "Покажет, как цена соотносится с похожими проектами.", illustration: "Compare", label: "Сравнить цену", href: comparison_path %>
+  </div>
+</section>
+<section class="home-section" id="questions"> <%= render "shared/new_answer" if @new_answer %>
+  <header class="section-head row">
+    <div>
+      <small>■ вопросы</small>
+      <h2>Вопросы читателей</h2>
+      <p>Спрашивают про свои проекты, отвечает редакция. Ответы видят все.</p>
     </div>
-
-    <%# Иллюстрация: смета под лупой. На мобильном — обрезанный фрагмент %>
-    <div class="splash-art">
-      <picture>
-        <source media="(min-width: 1024px)" srcset="<%= asset_path("xray.svg") %>">
-        <%= image_tag "xray-mobile.svg", alt: "", width: 345, height: 330 %>
-      </picture>
-    </div>
-  </main>
-</div>
+    <%= link_to "Задать вопрос", new_account_question_path, class: "tk-button" %>
+  </header>
+  <div class="tk-questions">
+    <% @questions.each do |question| %>
+      <% answer = question.question_detail&.best_answer %>
+      <% if answer&.status == "visible" %>
+        <%= ui :question_item, title: question.question_detail.public_title.presence || question.title, answer: answer.body, tag: question.category&.name %>
+      <% end %>
+    <% end %>
+  </div>
+</section>

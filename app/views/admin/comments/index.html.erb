@@ -1,0 +1,25 @@
+<% content_for :title, "Комментарии" %>
+<h1>Комментарии</h1>
+<%= form_with url: admin_comments_path, method: :get, class: "admin-search" do |f| %>
+  <label>Поиск по материалу<%= f.search_field :q, value: params[:q], placeholder: "Заголовок или slug" %></label>
+  <label>Статус<%= f.select :status, { "Видимые" => "visible", "Скрытые" => "hidden" }, include_blank: "Все", selected: params[:status] %></label>
+  <%= f.submit "Найти" %>
+  <%= link_to "Сбросить", admin_comments_path %>
+<% end %>
+<div id="queue"></div>
+<% @comments.each_with_index do |comment, index| %>
+  <article class="admin-entry" id="row-<%= comment.id %>">
+    <small><%= comment.author_name %> · <%= comment.created_at.strftime("%d.%m.%Y %H:%M") %> · <%= comment.hidden? ? "Скрыт" : "Виден" %></small>
+    <h2><%= comment.post.title %></h2>
+    <% if comment.parent %><p class="hint">В ответ на «<%= truncate(comment.parent.body, length: 120) %>»</p><% end %>
+    <p><%= comment.body %></p>
+    <div class="admin-actions">
+      <% if comment.post.published? && comment.post.rubric && !comment.post.question? %>
+        <%= link_to "К обсуждению", discussion_path(comment), data: { turbo_prefetch: false } %>
+      <% end %>
+      <%= button_to comment.hidden? ? "Вернуть" : "Скрыть", admin_comment_path(comment), method: :patch, params: params.permit(:page, :q, :status).merge(from: "queue", nearby: (@comments[index + 1] || (index.positive? ? @comments[index - 1] : nil))&.id), class: "link-button" %>
+    </div>
+  </article>
+<% end %>
+<% if @comments.empty? %><p>Комментарии не найдены.</p><% end %>
+<%= render "admin/pagination" %>

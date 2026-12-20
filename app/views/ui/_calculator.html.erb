@@ -1,0 +1,54 @@
+<section class="feature reverse" id="tools">
+  <div class="feature-copy">
+    <small>■ Калькулятор</small>
+    <h2><%= @variant == "layers" ? "Посчитайте с инфраструктурой" : "Посчитайте свой продукт по той же методике" %></h2>
+    <p>Калькулятор задаст те же вопросы, что мы задаём себе в разборах: какие функции нужны, сколько часов займут и какой резерв оставить.</p>
+  </div>
+  <div class="panel orange calculator" data-controller="calculator">
+    <div class="calc-intro" data-calculator-target="intro">
+      <small>■ <%= meta "3 минуты", "8 вопросов" %></small>
+      <h2>Калькулятор</h2>
+      <h3>Ответьте на вопросы о проекте, и мы покажем вилку цены и из чего она складывается.</h3>
+      <div class="calc-formula">
+        <% %w[функции часы ставка резерв вилка].each do |name| %>
+          <span><%= name %></span>
+        <% end %>
+      </div>
+      <button class="tk-button" data-action="calculator#start">Посчитать проект</button>
+    </div>
+    <form hidden data-calculator-target="form" data-action="submit->calculator#next">
+      <% [
+        ["Какой продукт нужен?", {"Лендинг" => 48, "Сайт компании" => 120, "Интернет-магазин" => 240, "Приложение" => 400}],
+        ["Нужен личный кабинет?", {"Нет" => 0, "Вход по ссылке" => 24, "Профиль и история" => 100}],
+        ["Как показывать товары и услуги?", {"Одна страница" => 0, "Каталог" => 60, "Каталог с фильтрами" => 100}],
+        ["Как принимать оплату?", {"Без оплаты" => 0, "Платёжная ссылка" => 16, "Оплата на сайте" => 80}],
+        ["Какие нужны интеграции?", {"Нет" => 0, "CRM" => 48, "CRM и склад" => 144}],
+        ["Как поддерживать продукт?", {"Хостинг" => 4500, "Хостинг и бэкапы" => 10500, "С мониторингом" => 12000}],
+        ["Ставка команды за час?", {"1 500 ₽" => 1500, "2 000 ₽" => 2000, "2 500 ₽" => 2500}],
+        ["Какой резерв добавить?", {"Без резерва" => 0, "10 %" => 10, "15 %" => 15, "25 %" => 25}]
+      ].each_with_index do |(label, options), index| %>
+        <fieldset hidden disabled data-calculator-target="step">
+          <small>■ Вопрос <%= index + 1 %> из 8</small>
+          <h2><%= label %></h2>
+          <% options.each do |name, value| %>
+            <label class="cost-line">
+              <input type="radio" name="step<%= index %>" required value="<%= value %>">
+              <%= name %>
+            </label>
+          <% end %>
+        </fieldset>
+      <% end %>
+      <div class="byline">
+        <button type="button" class="tk-chip" data-action="calculator#back">Назад</button>
+        <button class="tk-button" data-calculator-target="submit">Дальше</button>
+      </div>
+    </form>
+    <div hidden data-calculator-target="result" aria-live="polite">
+      <small>■ Предварительный расчёт</small>
+      <h2 data-calculator-target="price"></h2>
+      <p data-calculator-target="explanation"></p>
+      <p data-calculator-target="support"></p>
+      <button class="tk-button" data-action="calculator#start">Пересчитать</button>
+    </div>
+  </div>
+</section>

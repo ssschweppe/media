@@ -1,32 +1,58 @@
-<section id="comments" class="comments">
-  <h2>Комментарии</h2>
-
-  <% if comments.empty? %>
-    <p class="hint">Пока никто не написал.</p>
+<% newest = params[:sort] == "new" %>
+<% url = material_path(post.rubric.slug, post.slug) %>
+<section class="discussion">
+  <% if flash[:discussion_anchor].present? %>
+    <span hidden data-controller="discussion-anchor" data-anchor="<%= flash[:discussion_anchor] %>"></span>
   <% end %>
-
-  <% comments.each do |comment| %>
-    <div class="comment-thread">
-      <%= render "comments/comment", comment: comment %>
-
-      <div class="comment-replies">
-        <% comment.replies.each do |reply| %>
-          <%= render "comments/comment", comment: reply %>
-        <% end %>
-
-        <% if user_signed_in? && !comment.hidden? %>
-          <details class="comment-reply">
-            <summary>Ответить</summary>
-            <%= render "comments/form", post: post, parent: comment %>
-          </details>
-        <% end %>
+  <div id="feedback">
+    <div class="feedback-row">
+      <p>Разбор пригодился?</p>
+      <%= button_to "Полезно  #{post.reactions_count}", post_useful_path(post.slug), class: "comment-chip", aria: { pressed: !!@liked } %>
+      <%= button_to (@bookmark ? bookmark_path(@bookmark) : bookmarks_path(post_id: post.id)),
+            method: @bookmark ? :delete : :post, class: "comment-chip", aria: { pressed: !!@bookmark, label: @bookmark ? "Убрать из сохранённого" : "Сохранить" } do %>
+        <%= icon "bookmark" %>
+      <% end %>
+      <%= link_to new_account_question_path, class: "tk-button small outlined" do %>Задать вопрос о проекте <%= icon "arrow-up-right" %><% end %>
+    </div>
+  </div>
+  <turbo-frame id="comments" target="_top">
+    <div class="discussion-title">
+      <div>
+        <h2>Комментарии <%= post.comments_count %></h2>
+        <nav>
+          <%= link_to url, data: { turbo_frame: "comments" }, class: "comment-chip", aria: { pressed: !newest } do %><span>Сначала&nbsp;</span>полезные<% end %>
+          <%= link_to "Новые", "#{url}?sort=new", data: { turbo_frame: "comments" }, class: "comment-chip", aria: { pressed: newest } %>
+        </nav>
       </div>
     </div>
-  <% end %>
-
-  <% if user_signed_in? %>
-    <%= render "comments/form", post: post, parent: nil %>
-  <% else %>
-    <p><%= link_to "Войдите", new_user_session_path %>, чтобы оставить комментарий.</p>
-  <% end %>
+    <% if current_user %>
+      <div class="comment-compose">
+        <small class="comment-head"><span><%= current_user.nickname %></span> | пишете от своего имени</small>
+        <%= render "comments/form", post: post, parent: nil %>
+      </div>
+    <% else %>
+      <div class="discussion-guest">Войдите, чтобы оставить комментарий
+        <%= link_to "Войти", post_join_discussion_path(post.slug), class: "tk-button small", data: { turbo: false } %>
+      </div>
+    <% end %>
+    <% total = comments.count %>
+    <% if total.zero? %>
+      <div class="discussion-empty">
+        <%= image_tag "ui/SpotCatFirstComment.svg", alt: "" %>
+        <div><h3>Пока никто не написал</h3><p>Спросите первым. Редакция читает каждое обсуждение и отвечает в течение дня.</p></div>
+      </div>
+    <% else %>
+      <% limit = [params[:shown].to_i.clamp(10, [10, total].max), total].min %>
+      <div class="discussion-list">
+        <% comments.limit(limit).each do |comment| %>
+          <%= render "comments/comment", comment: comment, post: post %>
+        <% end %>
+      </div>
+      <% if total > limit %>
+        <%= link_to "Показать ещё #{materials_count([total - limit, 10].min, %w[комментарий комментария комментариев])}",
+              material_path(post.rubric.slug, post.slug, sort: params[:sort], shown: limit + 10),
+              data: { turbo_frame: "comments" }, class: "tk-button outlined" %>
+      <% end %>
+    <% end %>
+  </turbo-frame>
 </section>

@@ -1,19 +1,17 @@
 <% content_for :title, "Вход" %>
-
-<h1>Вход</h1>
-
-<%= form_for(resource, as: resource_name, url: session_path(resource_name), html: { class: "admin-form auth-form" }) do |f| %>
-  <div class="form-field">
-    <%= f.label :email %>
-    <%= f.email_field :email, autofocus: true, autocomplete: "email" %>
+<section class="auth-stage <%= 'with-error' if alert.present? %>" data-controller="auth">
+  <div>
+    <h1>С возвращением</h1>
+    <p class="account-lead">Ваши проекты, подборки и ответы редакции ждут внутри.</p>
+    <%= form_for resource, as: resource_name, url: session_path(resource_name), html: { class: "auth-panel", data: { turbo: false, action: "submit->auth#submit pageshow@window->auth#reset turbo:before-cache@document->auth#reset" } } do |f| %>
+      <%= ui :field, f: f, field: :email, type: :email, label: "Почта", options: { required: true, autocomplete: "email" } %>
+      <%= ui :field, f: f, field: :password, type: :password, label: "Пароль", options: { required: true, autocomplete: "current-password" } %>
+      <%= ui :checkbox, f: f, field: :remember_me, label: "Запомнить меня" %>
+      <% if alert.present? %><p role="alert" class="tk-error"><%= alert %></p><% end %>
+      <%= f.button "Войти", class: "tk-button", data: { auth_target: "submit", turbo_submits_with: "Входим…" } %>
+      <p>Нет аккаунта? <%= link_to "Зарегистрироваться", new_registration_path(resource_name) %></p>
+    <% end %>
+    <p class="auth-help"><%= link_to "Забыли пароль?", password_demo_path %></p>
   </div>
-
-  <div class="form-field">
-    <%= f.label :password %>
-    <%= f.password_field :password, autocomplete: "current-password" %>
-  </div>
-
-  <%= f.submit "Войти" %>
-<% end %>
-
-<%= render "devise/shared/links" %>
+  <div class="auth-scene"><%= illustration "HeroLogin" %></div>
+</section>

@@ -6,7 +6,7 @@
 </div>
 
 <% if @rubrics.any? %>
-  <table class="admin-table">
+  <table class="admin-table admin-stack">
     <thead>
       <tr>
         <th>Порядок</th>
@@ -19,10 +19,16 @@
     <tbody>
       <% @rubrics.each do |rubric| %>
         <tr>
-          <td><%= rubric.position %></td>
+          <td data-label="Порядок"><%= rubric.position %></td>
           <td><%= link_to rubric.name, admin_rubric_path(rubric) %></td>
-          <td><code><%= rubric.slug %></code></td>
-          <td><%= rubric.posts.count %></td>
+          <td><code><%= rubric.slug %></code><br>
+            <% if UiHelper::SECTIONS.key?(rubric.slug) %>
+              <%= link_to "Открыть на сайте", rubric_path(rubric.slug) %>
+            <% else %>
+              <span class="hint">Страница не настроена</span>
+            <% end %>
+          </td>
+          <td data-label="Постов"><%= rubric.posts.count %></td>
           <td class="admin-actions">
             <%= link_to "Изменить", edit_admin_rubric_path(rubric) %>
             <%= button_to "Удалить", admin_rubric_path(rubric), method: :delete, class: "link-button link-danger",

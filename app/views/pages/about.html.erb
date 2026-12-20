@@ -1,15 +1,7 @@
 <% content_for :title, "О проекте" %>
 
-<header class="about-nav l-container">
-  <%= link_to root_path, class: "logo-link", aria: { label: "терракот — на главную" } do %>
-    <%= render "landing/logo", modifier: "logo--nav" %>
-  <% end %>
-  <%= link_to about_path, class: "nav-link", aria: { current: "page" } do %>
-    О проекте <%= render "landing/arrow" %>
-  <% end %>
-</header>
-
-<main class="l-container">
+<% content_for :head do %><%= stylesheet_link_tag "landing" %><% end %>
+<div class="landing"><div class="l-container">
   <section class="about-hero">
     <picture class="about-hero__art">
       <source media="(min-width: 1024px)" srcset="<%= asset_path("about-hero.svg") %>">
@@ -210,6 +202,4 @@
       </li>
     </ol>
   </section>
-</main>
-
-<%= render "landing/footer" %>
+</div></div>

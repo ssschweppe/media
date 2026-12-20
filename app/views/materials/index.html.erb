@@ -1,0 +1,92 @@
+<% sections = UiHelper::SECTIONS %>
+<% title = @slug ? sections.fetch(@slug).first : "Материалы" %>
+<% content_for :title, title %>
+<%= ui :hero, title: title, sections: sections %>
+<%# Фильтры, тоггл и поиск перерисовывают только этот блок (полоса + лента), хиро не трогают.
+    catalog-frame держит высоту и место на экране, чтобы страница не прыгала вверх. %>
+<turbo-frame id="catalog" target="_top" data-controller="catalog-frame" data-action="turbo:before-frame-render->catalog-frame#hold click@document->catalog-frame#remember">
+<div id="feed" class="<%= @variant %>">
+  <%= ui :filters_bar %>
+  <%= render "shared/new_answer" if @new_answer %>
+  <% if @total.positive? && @posts.none?(&:openable?) %>
+    <p>Эти материалы ещё готовятся. <%= link_to "Посмотреть доступные разборы", materials_path(mine: 0, anchor: "feed"), class: "tk-link" %></p>
+  <% end %>
+  <% if @section %>
+    <%= render "rubrics/#{@variant}" if @filters.except(:mine).empty? && @filters[:mine] != "1" %>
+    <% if @variant == "lens" %>
+      <header id="all">
+        <small>■ реестр</small>
+        <h2>Все закупки, которые мы разобрали</h2>
+        <p>Учебные примеры. Данные требуют проверки в ЕИС.</p>
+      </header>
+    <% else %>
+      <h2 id="all"><%= @section.anchors.second %><%= count_badge @total %></h2>
+    <% end %>
+  <% end %>
+  <%# «Показать ещё» перегружает только список: страница остаётся на месте, новые карточки дописываются ниже %>
+  <turbo-frame id="feed-list" target="_top" data-controller="feed" data-action="turbo:before-frame-render->feed#hold turbo:frame-load->feed#loaded" data-feed-count-value="<%= @posts.size %>">
+    <% rows = %w[strike hours lens].include?(@variant) %>
+    <section class="<%= rows ? "tk-rows" : "tk-feed" %>">
+      <% if @variant == "hours" || @variant == "lens" %>
+        <div class="row-caption">
+          <small><%= @variant == "lens" ? "что заказали" : "расчёт" %></small>
+          <% if @variant == "lens" %><small>закупка</small><% end %>
+          <small>цена</small><small><%= @variant == "lens" ? "лишнее по оценке" : "часов работы" %></small>
+        </div>
+      <% end %>
+      <% @posts.each_with_index do |post, index| %>
+        <% if @variant == "quiz" %>
+          <%= ui :quiz_card, post: post %>
+        <% elsif @variant == "layers" && post.slug == "shop-inside" && index.zero? %>
+          <%= ui :shop_card, post: post %>
+        <% else %>
+          <%= ui(rows ? :row : :material_card, post: post) %>
+        <% end %>
+      <% end %>
+      <% if @posts.empty? %>
+        <p>Пока нет подходящих материалов. <%= link_to "Все материалы", materials_path(mine: 0) %></p>
+      <% end %>
+    </section>
+    <% if @limit < @total %>
+      <div class="pagination">
+        <%= link_to "Показать ещё #{[@batch_size, @total - @limit].min}", filters_path({ limit: @limit + @batch_size }),
+              class: "tk-button outlined", data: { turbo_frame: "feed-list", turbo_action: "advance" } %>
+        <small>Показано <%= @limit %> из <%= @total %></small>
+      </div>
+    <% end %>
+  </turbo-frame>
+  <% if @invitation %>
+    <aside class="account-note">Создайте проект в кабинете, чтобы вернуться к подходящим разборам.
+      <%= link_to "Создать аккаунт", new_user_registration_path, class: "tk-link" %>
+    </aside>
+  <% end %>
+  <% if @section %>
+    <% if @section.anchors.size == 4 %>
+      <section id="method" class="feature reverse">
+        <div class="feature-copy">
+          <small>■ <%= @variant == "layers" ? "коротко" : "методика" %></small>
+          <h2><%= @variant == "layers" ? "Что будет, если не заложить" : "Как мы считаем, и где можно поспорить" %></h2>
+          <p><%= @variant == "layers" ? "Пять узлов, которые чаще всего пропускают в смете, и цены их отсутствия." : "Показываем все допущения. Измените ставку и размеры функций — пересчитайте оценку под свой проект." %></p>
+        </div>
+        <div class="tk-questions">
+          <% if @variant == "layers" %>
+            <%= ui :question_item, open: true, title: "Без мониторинга", answer: infrastructure.last.last %>
+            <%= ui :question_item, title: "Без бэкапов", answer: infrastructure[5].last %>
+            <%= ui :question_item, title: "Без staging-сервера", answer: "Изменения придётся проверять на работающем сайте. Отдельная копия позволяет заметить ошибки до релиза." %>
+          <% else %>
+            <%= ui :question_item, open: true, title: "Откуда ставка 1 500–2 500 ₽ в час?", answer: "В примере ставка учитывает оплату команды, налоги и время между проектами. Для своей оценки подставьте ставку из предложения подрядчика." %>
+            <%= ui :question_item, title: "Зачем нужен резерв?", answer: "Не все детали известны заранее. Например, у внешней системы может не быть документации. Резерв в 15 % добавляет 15 часов на каждые 100 часов оценки." %>
+            <%= ui :question_item, title: "Что не входит в оценку?", answer: "Отдельно посчитайте подготовку контента, закупку лицензий и поддержку продукта после запуска." %>
+            <%= ui :question_item, title: "Как оценить функции?", answer: "Разберите каждый сценарий на экраны, действия пользователя и ответы сервера. Запросите минимальную и максимальную оценку каждого шага." %>
+          <% end %>
+        </div>
+      </section>
+    <% end %>
+    <% if %w[hours layers].include?(@variant) %>
+      <%= ui :calculator %>
+    <% else %>
+      <%= render "materials/tools" %>
+    <% end %>
+  <% end %>
+</div>
+</turbo-frame>

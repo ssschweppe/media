@@ -1,11 +1,12 @@
 <!DOCTYPE html>
 <html lang="ru">
   <head>
-    <title><%= [ content_for(:title), "Смета на просвет" ].compact.join(" · ") %></title>
+    <title><%= [ content_for(:title), "Терракот" ].compact.join(" — ") %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="application-name" content="Смета на просвет">
+    <meta name="application-name" content="Терракот">
     <meta name="mobile-web-app-capable" content="yes">
+    <meta name="view-transition" content="same-origin">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
@@ -19,16 +20,20 @@
     <link rel="apple-touch-icon" href="/icon.png">
 
     <%# Includes all stylesheet files in app/assets/stylesheets %>
-    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "application", "site", "terrakot", "ring", "rubrics", "home", "v5", "material", "account", "discussion", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
 
-  <body>
+  <body class="tk" id="top">
     <%= render "menubar" %>
 
-    <main class="site-main">
-      <%= render "flash" %>
+    <main>
+      <%= render "flash" unless devise_controller? %>
       <%= yield %>
     </main>
+    <%= render "layouts/footer" %>
+    <% if Rails.env.development? && params[:grid] == "1" %>
+      <div class="layout-grid" aria-hidden="true"><% 18.times do %><i></i><% end %></div>
+    <% end %>
   </body>
 </html>

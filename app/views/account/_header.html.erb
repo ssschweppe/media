@@ -1,0 +1,17 @@
+<header class="account-head">
+  <% if current_user.projects.exists? %><small>■ кабинет</small><% end %>
+  <div class="account-row">
+    <h1><%= current_user.nickname %></h1>
+    <%= button_to "Выйти", destroy_user_session_path, method: :delete, class: "account-action" %>
+  </div>
+  <nav class="account-tabs" aria-label="Кабинет">
+    <% [["Мои проекты", account_path, current_user.projects.count, "projects"],
+        ["Подборки", account_bookmarks_path, saved_posts.count, "bookmarks"],
+        ["Вопросы", account_questions_path, questions.count, "questions"],
+        ["Личные данные", account_profile_path, 0, "profiles"]].each do |name, href, count, tab| %>
+      <%= link_to href, class: class_names("tk-chip", selected: controller_name == tab), aria: { current: ("page" if controller_name == tab) } do %>
+        <%= name %><%= count_badge(count) if count.positive? %>
+      <% end %>
+    <% end %>
+  </nav>
+</header>

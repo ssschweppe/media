@@ -1,0 +1,12 @@
+<%# Таблица material/line v2: функция, размер, часы, оценка, последняя колонка.
+    rows: [[название, размер, часы, оценка, последняя, класс строки], …], total: [часы, оценка, последняя] %>
+<div class="mat-table" role="table">
+  <div class="mat-row head" role="row"><% head.each do |cell| %><span role="columnheader"><%= cell %></span><% end %></div>
+  <% rows.each do |*cells, css| %>
+    <div class="mat-row <%= css %>" role="row"><% cells.each do |cell| %><span role="cell"><%= cell %></span><% end %></div>
+  <% end %>
+  <% if local_assigns[:total] %>
+    <div class="mat-row total" role="row"><span role="cell">Итого</span><span role="cell"></span><% total.each do |cell| %><span role="cell"><%= cell %></span><% end %></div>
+  <% end %>
+</div>
+<% if local_assigns[:note] %><small class="mat-note"><%= note.is_a?(Array) ? meta(*note) : note %></small><% end %>

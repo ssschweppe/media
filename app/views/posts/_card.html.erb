@@ -1,19 +1,15 @@
 <%# Карточка поста в списке %>
 <article class="post-card">
-  <% if post.cover.present? %>
-    <%= link_to post_path(post.slug), tabindex: -1 do %>
-      <%= image_tag post.cover.url, alt: "", class: "post-card-cover" %>
-    <% end %>
-  <% end %>
+  <div class="post-card-cover"><%= material_image(post) %></div>
 
   <p class="article-meta">
     <%= post.rubric.name %>
     <% if post.category %>
-      · <%= post.category.name %>
+      <span class="article-meta-sep"><%= post.category.name %></span>
     <% end %>
   </p>
 
-  <h2 class="post-card-title"><%= link_to post.title, post_path(post.slug) %></h2>
+  <h2 class="post-card-title"><%= link_to_if post.openable?, post.title, post_path(post.slug), data: { turbo_prefetch: false } %></h2>
 
   <% if post.lead.present? %>
     <p><%= post.lead %></p>

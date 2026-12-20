@@ -1,0 +1,47 @@
+<% items = [
+  ["Портфолио объектов", 80, true], ["Форма заявки с файлом", 48, true],
+  ["Дополнительная языковая версия", 60, false], ["Чат-бот с ИИ", 150, false],
+  ["Личный кабинет клиента", 220, false], ["Резервные копии", 24, true],
+  ["Контакты и схема проезда", 12, true], ["Поиск по сайту", 60, false],
+  ["Адаптивная вёрстка", 64, true], ["Калькулятор ипотеки", 90, false],
+  ["Карточка объекта", 40, true], ["Видеоэкскурсия", 100, false],
+  ["Настройка аналитики", 16, true], ["Панель редактора", 80, true], ["Тестирование", 48, true]
+] %>
+<section class="feature" id="feature" data-controller="estimate">
+  <div class="panel orange split-panel">
+    <div class="feature-copy">
+      <small>■ <%= meta "Северный кирпич", "5–7 минут", "15 пунктов", "без регистрации" %></small>
+      <h2><%= @section.title %></h2>
+      <p><%= @section.text %></p>
+      <button class="tk-button" data-action="estimate#expand" aria-expanded="false" aria-controls="more-items">Открыть ТЗ</button>
+      <%= link_to "Читать полный разбор ↗", material_path(@slug, @highlight.slug), data: { turbo_prefetch: false }, class: "tk-link" if @highlight %>
+      <small>Компания вымышленная. Пункты ТЗ взяты из примеров смет.</small>
+    </div>
+    <div>
+      <% [items.take(6), items.drop(6)].each_with_index do |group, index| %>
+        <div <% if index == 1 %>id="more-items" hidden<% end %>>
+          <% group.each do |label, hours, recommended| %>
+            <label class="cost-line">
+              <%= check_box_tag "features[]", hours, recommended && index.zero?, id: nil, data: { estimate_target: "item", action: "estimate#update" } %>
+              <%= label %>
+              <span><%= hours < 50 ? "S" : hours < 100 ? "M" : "XL" %></span>
+            </label>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+  <aside class="panel">
+    <small>■ Что на кону</small>
+    <div class="cost-line"><small>смета студии</small><span>1,6–2,7 млн ₽</span></div>
+    <div class="cost-line"><small>срок студии</small><span>28 недель</span></div>
+    <div class="cost-line"><small>бюджет компании</small><span>до 1,2 млн ₽</span></div>
+    <small data-estimate-target="selected"></small>
+    <h2 data-estimate-target="cost" aria-live="polite"></h2>
+    <p data-estimate-target="hours"></p>
+    <small>Доля полной сметы по часам</small>
+    <meter max="<%= items.sum { |item| item[1] } %>" data-estimate-target="budget" aria-label="Доля полной сметы по часам"></meter>
+    <button class="compare-link" aria-controls="estimate-comparison" aria-expanded="false" data-action="estimate#compare">Сравнить с редакцией<%= icon "arrow-down" %></button>
+    <div class="comparison-space"><p hidden id="estimate-comparison" data-estimate-target="answer"><strong data-estimate-target="delta"></strong> Мы оставили 9 пунктов: 412 часов. Отложили чат-бота, кабинет, вторую языковую версию, поиск, видеоэкскурсию и расчёт ипотеки.</p></div>
+  </aside>
+</section>

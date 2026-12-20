@@ -1,0 +1,14 @@
+<% counters = {
+  "chto-by-my-vykinuli" => %w[разбор разбора разборов],
+  "skolko-stoilo-by" => %w[расчёт расчёта расчётов],
+  "goszakaz-pod-lupoj" => %w[разбор разбора разборов],
+  "vnutri-produkta" => %w[схема схемы схем],
+  "testy" => %w[тест теста тестов]
+} %>
+<%= link_to rubric_path(slug, local_assigns.fetch(:filters, {})), class: "tk-cover tk-rubric-card" do %>
+  <small class="tk-rubric-count"><%= materials_count(count, counters.fetch(slug)) %></small>
+  <h3 class="tk-rubric-title"><%= title %></h3>
+  <%= cover_image(slug) %>
+  <i class="tk-arrow-64" aria-hidden="true"></i>
+  <%= icon "arrow-up-right" %>
+<% end %>

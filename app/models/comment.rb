@@ -1,6 +1,7 @@
 class Comment < ApplicationRecord
-  STATUSES = %w[visible hidden].freeze
+  STATUSES = %w[visible hidden deleted].freeze
 
+  has_many :reactions, as: :reactable, dependent: :destroy
   belongs_to :post, counter_cache: true
   belongs_to :user, optional: true
 
@@ -11,7 +12,7 @@ class Comment < ApplicationRecord
 
   validates :body, presence: true, length: { maximum: 2000 }
   validates :status, inclusion: { in: STATUSES }
-  validate :parent_is_top_level_of_same_post, if: :parent
+  validate :parent_is_top_level_of_same_post, if: :parent_id
 
   scope :visible, -> { where(status: "visible") }
   scope :top_level, -> { where(parent_id: nil) }
@@ -20,7 +21,14 @@ class Comment < ApplicationRecord
     status == "hidden"
   end
 
+  def editable_by?(reader)
+    reader && user_id == reader.id && status == "visible" && created_at > 15.minutes.ago
+  end
+
   def author_name
+    return "Автор удалил комментарий" if status == "deleted"
+    return "Редакция Терракота" if user&.admin?
+
     user&.nickname || "Удалённый пользователь"
   end
 
@@ -28,6 +36,6 @@ class Comment < ApplicationRecord
 
   # Вложенность только в один уровень
   def parent_is_top_level_of_same_post
-    errors.add(:parent, :invalid) if parent.parent_id.present? || parent.post_id != post_id
+    errors.add(:parent, :invalid) if !parent || parent.parent_id.present? || parent.post_id != post_id
   end
 end

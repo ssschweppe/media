@@ -1,0 +1,31 @@
+<dialog id="filter-sheet" class="filter-sheet" aria-labelledby="filter-sheet-title"
+        data-filter-sheet-target="dialog" data-action="click->filter-sheet#outside close->filter-sheet#closed">
+  <%= form_with url: request.path, method: :get, data: { filter_sheet_target: "form", turbo_frame: "catalog", turbo_action: "advance", action: "change->filter-sheet#select submit->filter-sheet#close" } do %>
+    <div class="filter-heading">
+      <h2 id="filter-sheet-title">Фильтры</h2>
+      <button type="button" data-action="filter-sheet#close" aria-label="Закрыть фильтры" autofocus><%= icon "close" %></button>
+    </div>
+    <div class="filter-options">
+      <%= hidden_field_tag :mine, @filters[:mine], id: nil if @filters[:mine] %>
+      <%= hidden_field_tag :q, @filters[:q], id: nil, disabled: @filters[:q].blank?, data: { filter_sheet_target: "query" } %>
+      <% filter_options.each do |field, (caption, choices)| %>
+        <fieldset>
+          <legend>■ <%= caption.downcase %></legend>
+          <div>
+            <% choices.each do |name, value| %>
+              <% value ||= name %>
+              <label>
+                <%= check_box_tag field, value, @filters[field] == value, id: nil %>
+                <span><%= field == :stage ? MaterialsHelper::MATCH_STAGES.fetch(match_stage(value == "launched" ? "done" : value)) : name %></span>
+              </label>
+            <% end %>
+          </div>
+        </fieldset>
+      <% end %>
+    </div>
+    <div class="filter-actions">
+      <button type="button" data-action="filter-sheet#clear">Сбросить</button>
+      <button type="submit" data-filter-sheet-target="apply" aria-live="polite">Показать <%= materials_count(@total) %></button>
+    </div>
+  <% end %>
+</dialog>

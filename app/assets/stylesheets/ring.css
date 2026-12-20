@@ -1,0 +1,33 @@
+/* Хиро главной: кот и листы-сметы на кольце (хиро v7-1).
+   Зафиксированная комбинация: «Сцена», тёмный фон, цветной кот, вертикальные листы,
+   без обрезки фреймом. Настроек на сайте нет. */
+@scope (html:has(.tk)) {
+  .hero{
+    --orange:#FA5C1A;
+    --page:#030303;
+    --text:#F2EEEA;
+    --ring:#F2EEEA;
+    --floor:#232323;
+    --ln:var(--text);
+    --lw:2.5;
+    position:absolute;
+    inset:0;
+    display:block;
+  }
+  .stage{position:absolute;inset:0;touch-action:pan-y;pointer-events:none}
+  .stage svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
+  .stage .dots,#shadows,#body{display:none}
+  .stage .scene{pointer-events:none}
+
+  /* направляющие и пол «Сцены» */
+  #guides path{fill:none;stroke:var(--ln);stroke-width:1.5;stroke-dasharray:8 8;opacity:.8}
+  #floor{fill:var(--page);stroke:var(--ln);stroke-width:2}
+  #pie path{fill:none!important;stroke:var(--ln);stroke-width:2}
+  #pie .ln{stroke-width:3}
+  #pie .thin{stroke-width:1.6}
+
+  /* кольцо и листы: только контур */
+  #ringBack,#ringFront{stroke:var(--ln);stroke-width:var(--lw)}
+  .cardBase{fill:var(--page)}
+  .cardLine{fill:none;stroke:var(--ln);stroke-width:var(--lw)}
+}

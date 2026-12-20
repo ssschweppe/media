@@ -1,0 +1,52 @@
+<% title = @project.persisted? ? @project.title_was : "Новый проект" %>
+<% content_for :title, title %>
+<section class="account">
+  <%= link_to account_path, class: "tk-link" do %>Кабинет <%= icon "arrow-up-right" %><% end %>
+  <h1><%= title %></h1>
+  <div class="account-columns" data-controller="project" data-project-url-value="<%= preview_account_projects_path %>">
+    <%= form_with model: [:account, @project], class: "project-form" do |f| %>
+      <%= ui :field, f: f, field: :title, label: "Название", hint: "Видите только вы", options: { required: true } %>
+      <% [[:category_id, "что делаете", Category.ordered.pluck(:id, :name)],
+          [:stage, "стадия", MaterialsHelper::MATCH_STAGES.to_a]].each do |field, caption, options| %>
+        <fieldset>
+          <legend><%= caption %></legend>
+          <div class="tk-choice">
+            <% options.each do |value, label| %>
+              <label class="project-choice">
+                <%= f.radio_button field, value, checked: field == :stage ? match_stage(@project.stage) == value : @project.category_id == value,
+                      required: true, data: { action: "project#preview" } %>
+                <span><%= label %></span>
+              </label>
+            <% end %>
+          </div>
+          <% if @project.errors[field].any? %><p class="tk-error"><%= @project.errors[field].first %></p><% end %>
+        </fieldset>
+      <% end %>
+      <fieldset>
+        <legend>бюджет, ₽</legend>
+        <div class="budget-fields">
+          <% { budget_min: "От", budget_max: "До" }.each do |field, label| %>
+            <%= ui :field, f: f, field: field, label: label, type: :number, stepper: true, options: { min: 0, data: { project_target: "amount" } } %>
+          <% end %>
+          <%= ui :checkbox, f: f, field: :budget_unknown, label: "Пока не знаю", options: { data: { project_target: "unknown", action: "project#budget" } } %>
+        </div>
+      </fieldset>
+      <%= ui :field, f: f, field: :note, label: "Что уже есть (по желанию)" %>
+      <% if !@project.is_primary? && current_user.projects.exists? %>
+        <%= ui :checkbox, f: f, field: :is_primary, label: "Сделать основным" %>
+      <% end %>
+      <div class="account-actions">
+        <%= f.button "Сохранить проект", class: "tk-button", data: { turbo_submits_with: "Сохраняем…" } %>
+        <%= link_to "Отмена", account_path, class: "account-action" %>
+      </div>
+    <% end %>
+    <aside>
+      <div data-project-target="preview" aria-live="polite"><%= render "preview" %></div>
+      <div class="account-note">Проект видите только вы<p>По нему «Под мой проект» подбирает материалы. Изменить или удалить проект можно только в кабинете.</p></div>
+    </aside>
+  </div>
+  <% if @project.persisted? %>
+    <%= button_to "Удалить проект", account_project_path(@project), method: :delete, class: "account-action danger",
+          form: { data: { turbo_confirm: "Удалить проект и связанные с ним результаты (#{@project.project_results.count})? Это действие нельзя отменить." } } %>
+  <% end %>
+</section>

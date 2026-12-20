@@ -1,0 +1,81 @@
+<%# Схема недели: вариант B «этажи сверху вниз» (Figma 342:25113).
+    Сплошная рамка — наша часть, пунктир — сторонний сервис, терракотовый пунктир — не заложено в смету,
+    терракотовая заливка — выбранный узел. Клик по узлу меняет панель под схемой. %>
+<% parts = clinic_scheme.flat_map { |floor| floor[:nodes] }.reject { |node| node[:kind] == "person" } %>
+<section id="feature" data-controller="diagram">
+  <h2><%= @section.title %></h2>
+  <div class="scheme-b" data-diagram-target="scheme">
+    <div class="scheme-canvas" role="group" aria-label="Узлы сайта записи в клинику">
+      <p class="scheme-caption" style="<%= canvas_pos(32, 24) %>">схема: сайт записи в клинику, 40 врачей, 3 филиала</p>
+      <ul class="scheme-legend" style="<%= canvas_pos(745, 24) %>" aria-label="Обозначения">
+        <li><i class="screen"></i>видит пациент</li>
+        <li><i class="hood"></i>под капотом</li>
+        <li><i class="service"></i>сторонний сервис</li>
+        <li><i class="missing"></i>забыли заложить</li>
+        <li><%= icon "arrow-up-right" %>куда идут данные</li>
+      </ul>
+      <svg class="scheme-links" viewBox="0 0 1632 884" aria-hidden="true">
+        <defs>
+          <marker id="scheme-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+            <path d="M1 1L9 5L1 9" fill="none" stroke="#6d6d6d" stroke-width="1.5"/>
+          </marker>
+          <marker id="scheme-arrow-missing" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+            <path d="M1 1L9 5L1 9" fill="none" stroke="#fa5c1a" stroke-width="1.5"/>
+          </marker>
+        </defs>
+        <% clinic_scheme.each do |floor| %>
+          <line class="floor" x1="32" x2="1600" y1="<%= floor[:y] %>" y2="<%= floor[:y] %>"/>
+        <% end %>
+        <% clinic_links.each do |x1, y1, x2, y2, _label, _at, style| %>
+          <% marker = style == "missing" ? "scheme-arrow-missing" : "scheme-arrow" %>
+          <line class="<%= style %>" x1="<%= x1 %>" y1="<%= y1 %>" x2="<%= x2 %>" y2="<%= y2 %>"
+                marker-end="url(#<%= marker %>)" <%= raw(%(marker-start="url(##{marker})")) if style == "both" %>/>
+        <% end %>
+      </svg>
+      <% clinic_links.each do |*_, label, at, style| %>
+        <% next unless label %>
+        <span class="scheme-link-label <%= style %>" style="<%= canvas_pos(*at) %>"><%= label %></span>
+      <% end %>
+      <% clinic_scheme.each do |floor| %>
+        <div class="scheme-floor">
+          <small class="scheme-floor-label" style="<%= canvas_pos(32, floor[:y] + 10) %>"><%= floor[:floor] %></small>
+          <% if floor[:aside] %><small class="scheme-floor-label aside" style="<%= canvas_pos(1300, floor[:y] + 10) %>"><%= floor[:aside] %></small><% end %>
+          <% floor[:nodes].each do |node| %>
+            <% if node[:kind] == "person" %>
+              <div class="scheme-node person" style="<%= canvas_pos(*node[:box]) %>">
+                <strong><%= node[:title] %></strong><small><%= node[:sub] %></small>
+              </div>
+            <% else %>
+              <button type="button" class="scheme-node <%= node[:kind] %>" style="<%= canvas_pos(*node[:box]) %>"
+                      aria-pressed="<%= !!node[:selected] %>" aria-controls="node-info"
+                      data-diagram-target="node" data-action="diagram#choose"
+                      data-info="<%= node.slice(:title, :text, :risks, :facts).to_json %>">
+                <strong><%= node[:title] %></strong><small><%= node[:sub] %></small>
+              </button>
+            <% end %>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+    <% selected = parts.find { |node| node[:selected] } %>
+    <article class="scheme-panel" id="node-info" aria-live="polite">
+      <div>
+        <small data-diagram-target="count">Выберите узел схемы</small>
+        <h2 data-diagram-target="title"><%= selected[:title] %></h2>
+        <p data-diagram-target="description"><%= selected[:text] %></p>
+      </div>
+      <div>
+        <small>■ если их нет в смете</small>
+        <ul class="scheme-risks" data-diagram-target="risks">
+          <% selected[:risks].each do |risk| %><li><%= icon "close" %><span><%= risk %></span></li><% end %>
+        </ul>
+      </div>
+      <div>
+        <dl class="scheme-facts" data-diagram-target="facts">
+          <% selected[:facts].each do |label, value| %><div><dt><%= label %></dt><dd><%= value %></dd></div><% end %>
+        </dl>
+        <button type="button" class="tk-button dark" data-action="diagram#fullscreen" data-diagram-target="expand">Открыть схему целиком</button>
+      </div>
+    </article>
+  </div>
+</section>

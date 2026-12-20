@@ -1,0 +1,15 @@
+<% content_for :title, "Сохранённое" %>
+<div class="page">
+  <h1>Сохранённое</h1>
+  <% if @posts.empty? %>
+    <p>Нажмите «Сохранить» в материале, чтобы вернуться к нему позже.</p>
+  <% end %>
+  <%= ui :button, label: "Открыть каталог", href: materials_path %>
+  <%= link_to "Настройки профиля", edit_user_registration_path %>
+  <%= button_to "Выйти", destroy_user_session_path, method: :delete, class: "tk-chip" %>
+</div>
+<section class="tk-feed saved">
+  <% @posts.each do |post| %>
+    <%= ui :material_card, post: post %>
+  <% end %>
+</section>

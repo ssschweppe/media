@@ -1,0 +1,25 @@
+<% content_for :title, "Компоненты" %>
+<div class="tk-story ui-gallery">
+  <h1>Компоненты</h1>
+  <div class="byline">
+    <%= ui :button, label: "Открыть каталог", href: materials_path %>
+    <%= ui :button, label: "Смотреть смету", outlined: true, href: checklists_path %>
+    <% [true, false].each do |selected| %>
+      <%= ui :chip, label: "Тесты", count: 8, selected: selected, href: rubric_path("testy") %>
+    <% end %>
+  </div>
+  <div class="tk-mosaic">
+    <% UiHelper::SECTIONS.each do |slug, (title, _)| %>
+      <%= ui :rubric_card, slug: slug, title: title, count: @counts.fetch(slug, 0) %>
+    <% end %>
+  </div>
+  <div class="tk-feed">
+    <% @posts.first(3).each do |post| %>
+      <%= ui :material_card, post: post %>
+    <% end %>
+  </div>
+  <%= ui :row, post: @posts.first if @posts.any? %>
+  <%= ui :question_item, title: "Что входит в стоимость?", answer: "Часы команды, помноженные на ставку, и согласованный резерв." %>
+  <%= ui :tool_card, title: "Сравнение цен", text: "Сравните свой бюджет с похожими проектами.", illustration: "Compare", href: comparison_path, label: "Сравнить цену" %>
+  <%= render "rubrics/quiz" %>
+</div>

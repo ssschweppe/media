@@ -1,0 +1,21 @@
+<% preview = {
+  "dentist" => ["Сколько стоит разработка за 360 часов по ставке 2 000 ₽?", "360 тысяч", "720 тысяч", "1,2 миллиона"],
+  "quiz-stage" => ["У вас уже есть ТЗ или только идея?", "Идея", "ТЗ", "Смета"],
+  "quiz-app" => ["Клиент пользуется продуктом каждую неделю?", "Да", "Нет"],
+  "quiz-landing" => ["Нужна ли лендингу админка?", "Да", "Нет"],
+  "primer-testy" => ["Как часто покупатели возвращаются?", "Раз в месяц", "Раз в год"],
+  "quiz-reserve" => ["На что закладывают резерв?", "Изменения", "Рекламу"],
+  "quiz-first" => ["Что войдёт в MVP бронирования?", "Каталог", "Оплата", "Отзывы"]
+}.fetch(post.slug, [post.title]) %>
+<%= material_card_link post, class: "tk-test-card" do %>
+  <div class="panel">
+    <small>■ Тест</small>
+    <h3><%= preview.first %></h3>
+    <% preview.drop(1).each do |choice| %>
+      <span><%= choice %></span>
+    <% end %>
+  </div>
+  <h3><%= post.title %></h3>
+  <p><%= post.lead %></p>
+  <span class="tk-chip"><%= post.openable? ? (example_for(post) ? "Пройти тест" : "Читать") : "Скоро" %></span>
+<% end %>

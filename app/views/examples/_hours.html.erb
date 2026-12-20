@@ -1,0 +1,88 @@
+<%# «Сколько стоило бы»: модули → часы → ставка → резерв. Ползунки пересчитывают итог (assumptions_controller). %>
+<% rate, reserve = 2500, 15 %>
+<% modules = [
+  [ "Регистрация и профиль", "M", 240, 360 ],
+  [ "Уроки и упражнения", "XL", 1600, 2600 ],
+  [ "Озвучка и распознавание речи", "XL", 900, 1500 ],
+  [ "Прогресс, серии, напоминания", "L", 500, 800 ],
+  [ "Лиги и рейтинги", "L", 400, 650 ],
+  [ "Подписка и оплата в сторах", "M", 300, 450 ],
+  [ "Админка для авторов уроков", "L", 600, 900 ],
+  [ "Дизайн и прототипы", "L", 700, 1100 ],
+  [ "Тестирование", "L", 600, 1000 ],
+  [ "Инфраструктура и резерв на риски", "—", 560, 940 ]
+] %>
+<% low_h, high_h = modules.sum { _1[2] }, modules.sum { _1[3] } %>
+<% cost = ->(hours) { hours * rate * (1 + reserve / 100.0) } %>
+<% hours = ->(a, b) { "#{number_with_delimiter(a, delimiter: " ")}–#{number_with_delimiter(b, delimiter: " ")}" } %>
+
+<section id="scope" class="mat-section">
+  <%= render "examples/heading", title: "Первая версия: три платформы и 14 функций" %>
+  <div class="mat-split">
+    <div class="mat-text">
+      <p>Берём не сегодняшнее приложение, а то, с которым продукт вышел к первым миллионам пользователей: короткие уроки, озвучка, серии дней подряд, лиги и подписка. Функции восстановлены по описаниям в сторах, архивным скриншотам и интервью основателей.</p>
+      <p>Конкретную команду и её подрядчиков не оцениваем. Вопрос другой: сколько стоило бы собрать такую версию сегодня в России по рыночным ставкам.</p>
+    </div>
+    <%= render "examples/kv", rows: [ [ "платформы", "iOS, Android, веб-админка" ], [ "функций", "14" ], [ "команда", "5–7 человек" ], [ "срок", "7–11 месяцев" ] ] %>
+  </div>
+  <%= render "examples/facts", facts: [
+    [ "оценка первой версии", money_range(cost.(low_h), cost.(high_h)), "Диапазон от четырёх практиков, ставки 2026 года", true ],
+    [ "часов работы", "≈ #{number_with_delimiter(((low_h + high_h) / 2.0 / 100).round * 100, delimiter: " ")} ч", "#{hours.(low_h, high_h)} часов без маркетинга и контента уроков" ],
+    [ "уроки и речь", "#{((2500 + 4100) * 100.0 / (low_h + high_h)).round} %", "Доля бюджета на упражнения, озвучку и распознавание речи" ] ] %>
+</section>
+
+<section id="modules" class="mat-section">
+  <%= render "examples/heading", title: "Из чего складывается", text: "Каждой функции дали размер от S до XL. Размер задаёт диапазон часов, часы умножаем на ставку. Цифры округлены до 0,1 млн." %>
+  <%= render "examples/table", head: [ "модуль", "размер", "часы", "оценка, ₽", "доля" ],
+        rows: modules.map { |name, size, a, b| [ name, size, hours.(a, b), money_range(cost.(a), cost.(b)).delete_suffix(" ₽"), "#{((a + b) * 100.0 / (low_h + high_h)).round} %", nil ] },
+        total: [ hours.(low_h, high_h), money_range(cost.(low_h), cost.(high_h)), "" ],
+        note: [ "часы × ставка 2 500 ₽/ч", "резерв 15 %", "оценка, а не факт" ] %>
+</section>
+
+<section id="assumptions" class="mat-section" data-controller="assumptions"
+         data-assumptions-low-value="<%= low_h %>" data-assumptions-high-value="<%= high_h %>"
+         data-assumptions-fixed-value="<%= modules.last[2] %>,<%= modules.last[3] %>">
+  <%= render "examples/heading", title: "Поменяйте допущения", text: "Двигайте ползунки — итог справа пересчитается. Так видно, что сильнее всего влияет на цену: ставка, резерв или объём функций." %>
+  <div class="mat-split sticky">
+    <div class="assumptions">
+      <fieldset class="segmented">
+        <legend>кто делает</legend>
+        <% [ [ "фрилансеры", 1800, 4 ], [ "студия", 2500, 6 ], [ "своя команда", 2200, 5 ] ].each do |label, team_rate, people| %>
+          <label><input type="radio" name="team" value="<%= team_rate %>" data-people="<%= people %>" <%= "checked" if label == "студия" %>
+                        data-assumptions-target="team" data-action="assumptions#team"><span><%= label %></span></label>
+        <% end %>
+      </fieldset>
+      <% [ [ "rate", "Ставка разработчика", 1000, 4000, 100, rate, "1 000", "4 000" ],
+           [ "reserve", "Резерв на риски", 0, 40, 1, reserve, "0 %", "40 %" ],
+           [ "scope", "Объём функций", 6, 14, 1, 14, "6", "14" ] ].each do |key, label, min, max, step, value, from, to| %>
+        <label class="slider">
+          <span class="slider-head"><span><%= label %></span><output data-assumptions-target="<%= key %>Label"></output></span>
+          <input type="range" min="<%= min %>" max="<%= max %>" step="<%= step %>" value="<%= value %>"
+                 data-assumptions-target="<%= key %>" data-action="assumptions#update">
+          <span class="slider-scale"><small><%= from %></small><small><%= to %></small></span>
+        </label>
+      <% end %>
+    </div>
+    <aside class="mat-panel" aria-live="polite">
+      <small>■ ваш расчёт</small>
+      <strong data-assumptions-target="sum"><%= money_range(cost.(low_h), cost.(high_h)) %></strong>
+      <%= render "examples/kv", rows: [
+        [ "часов", tag.span(hours.(low_h, high_h), data: { assumptions_target: "hours" }) ],
+        [ "срок", tag.span("7–11 месяцев", data: { assumptions_target: "months" }) ],
+        [ "ставка", tag.span("2 500 ₽/ч", data: { assumptions_target: "rateValue" }) ] ] %>
+      <div class="mat-progress"><i data-assumptions-target="bar"></i></div>
+      <small class="mat-progress-label" data-assumptions-target="status">как в оценке редакции</small>
+      <button type="button" class="tk-button" data-action="assumptions#save" data-assumptions-target="save">Сохранить расчёт</button>
+      <button type="button" class="tk-text-button" data-action="assumptions#reset">Вернуть допущения редакции</button>
+    </aside>
+  </div>
+</section>
+
+<section id="method" class="mat-section">
+  <%= render "examples/heading", title: "Методика и источники", text: "Считаем по открытой методике: функции → часы по размеру → ставка → инфраструктура → резерв. Оценки дали четыре практика, расхождения больше 30 % разбирали отдельно." %>
+  <%= render "examples/sources", sources: [
+    [ "методика", "Как Терракот считает часы и ставки", "terrakot.media" ],
+    [ "App Store", "Страница приложения: описание и список функций", "apps.apple.com" ],
+    [ "отчёт", "Отчёт компании для инвесторов, раздел о команде", "investors.duolingo.com" ],
+    [ "интервью", "Интервью основателя о первой версии продукта", "youtube.com" ] ] %>
+</section>

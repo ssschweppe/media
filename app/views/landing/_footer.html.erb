@@ -16,7 +16,7 @@
     <p class="footer__slogan">Пишем о стоимости в IT<br> просто и с душой</p>
 
     <div class="footer__subscribe">
-      <a class="footer__telegram" href="#">telegram</a>
+      <a class="footer__telegram" href="<%= ENV.fetch("TERRAKOT_TELEGRAM_URL", "mailto:редакция@terrakot.media") %>"><%= ENV["TERRAKOT_TELEGRAM_URL"].present? ? "telegram" : "Написать нам" %></a>
       <%= render "subscribers/form", subscriber: Subscriber.new, placement: "footer" %>
     </div>
 

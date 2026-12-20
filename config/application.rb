@@ -29,5 +29,9 @@ module Media
     # Если перевода нет, например у сообщений Devise, берётся английский
     config.i18n.default_locale = :ru
     config.i18n.fallbacks = [ :en ]
+
+    # Раздел «Инструменты» (чек-листы и сравнение цен) пока заглушка.
+    # true вернёт старые страницы /checklists/:slug и /comparison
+    config.x.tools_ready = false
   end
 end

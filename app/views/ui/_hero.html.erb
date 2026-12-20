@@ -1,0 +1,30 @@
+<section class="tk-hero">
+  <div class="tk-intro">
+    <small><%= link_to "главная", root_path %>　/　<%= link_to "материалы", materials_path %><% if @slug %>　/　<span aria-current="page"><%= title.downcase %></span><% end %></small>
+    <h1><%= title %></h1>
+    <p><%= @slug ? @section.lead : "Разборы, расчёты, госзакупки, схемы и тесты о том, из чего складывается цена сайта или приложения. Все рубрики в одной ленте." %></p>
+    <small>■ <%= @section ? "на этой странице" : "с чего начать: ваша стадия" %></small>
+    <% if @section %>
+      <% @section.anchors.zip(@section.anchors.size == 4 ? %w[feature all method tools] : %w[feature all tools]).each do |label, anchor| %>
+        <%= link_to(anchor == "feature" ? rubric_path(@slug, mine: (@match ? 0 : nil), anchor: anchor) : "##{anchor}") do %>
+          <%= label %><%= icon "arrow-down" %>
+        <% end %>
+      <% end %>
+    <% else %>
+    <% { "Пока только идея" => { stage: "idea" }, "Есть ТЗ" => { stage: "choosing" }, "Идёт разработка" => { stage: "in_progress" }, "Уже запустились" => { stage: "launched" } }.each do |label, options| %>
+      <%= link_to url_for(options.merge(only_path: true)), data: { turbo_frame: "catalog", turbo_action: "advance", catalog_jump: true } do %>
+        <%= label %><%= icon "arrow-down" %>
+      <% end %>
+    <% end %>
+    <% end %>
+  </div>
+  <% if @slug %>
+    <div class="tk-art"><%= image_tag "ui/#{sections.fetch(@slug).last}.svg", alt: "" %></div>
+  <% else %>
+    <div class="tk-mosaic">
+      <% sections.each do |slug, (name, _)| %>
+        <%= ui :rubric_card, slug: slug, title: name, count: @counts.fetch(slug, 0), filters: @filters %>
+      <% end %>
+    </div>
+  <% end %>
+</section>

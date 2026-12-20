@@ -4,7 +4,7 @@
   <h1>Разборы</h1>
 
   <% if @tag %>
-    <p class="tag-filter">Тег: <strong><%= @tag %></strong> · <%= link_to "показать всё", posts_path %></p>
+    <p class="tag-filter">Тег: <strong><%= @tag %></strong>. <%= link_to "Показать всё", posts_path %></p>
   <% end %>
 
   <% if @posts.any? %>

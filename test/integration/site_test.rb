@@ -14,12 +14,18 @@ class SiteTest < ActionDispatch::IntegrationTest
 
   test "список по тегу и страница поста открываются" do
     get posts_path(tag: "сметы")
-    assert_select ".post-card", 1
+    assert_response :moved_permanently
+    follow_redirect!
+    assert_select ".tk-card", 1
 
     get posts_path(tag: "нет такого")
-    assert_select ".post-card", 0
+    assert_response :moved_permanently
+    follow_redirect!
+    assert_select ".tk-card", 0
 
     get post_path("post")
+    assert_redirected_to material_path("cases", "post")
+    follow_redirect!
     assert_select ".tags a", "сметы"
   end
 
@@ -32,6 +38,8 @@ class SiteTest < ActionDispatch::IntegrationTest
     post post_comments_path("post"), params: { comment: { body: "Ответ", parent_id: Comment.last.id } }
 
     get post_path("post")
+    assert_redirected_to material_path("cases", "post")
+    follow_redirect!
     assert_select ".comment-replies .comment p", "Ответ"
   end
 
@@ -48,7 +56,7 @@ class SiteTest < ActionDispatch::IntegrationTest
   end
 
   test "регистрация с ником" do
-    post user_registration_path, params: { user: { nickname: "Боря", email: "c@example.com",
+    post user_registration_path, params: { user: { consent: "1", nickname: "Боря", email: "c@example.com",
                                                    password: @password, password_confirmation: @password } }
     assert_equal "Боря", User.find_by(email: "c@example.com")&.nickname
   end
