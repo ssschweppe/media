@@ -1,3 +1,10 @@
-<svg width="512" height="512" xmlns="http://www.w3.org/2000/svg">
-  <circle cx="256" cy="256" r="256" fill="red"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 640 640" fill="none">
+  <rect width="640" height="640" rx="120" fill="#030303"/>
+  <g transform="translate(30 68)">
+<path d="M143.751 498.181L226.117 47.3348L347.499 190.392L460.21 12.6543L546.912 454.831L143.751 498.181Z" stroke-width="9.53714" stroke-miterlimit="8" stroke="white"/>
+<path d="M258.37 215.535L234.093 337.784L355.475 316.109L374.549 215.535H258.37Z" fill="#FA5C1A"/>
+<path d="M436.974 207.732L567.026 186.924L537.548 303.104L424.836 316.109L436.974 207.732Z" fill="#FA5C1A"/>
+<path d="M0 203.397C20.8083 203.397 178.605 215.535 255.769 220.737C245.364 261.487 227.157 341.252 234.093 337.784C241.029 334.316 317.327 322.178 355.475 316.109L377.15 220.737L437.841 212.067L424.836 316.109L537.548 303.103L572.228 181.722L488.995 178.254" stroke-width="9.53714" stroke-miterlimit="8" stroke="white"/>
+<path d="M335.187 415.815L387.208 381.135L439.229 415.815" stroke-width="9.53714" stroke-miterlimit="8" stroke="white"/>
+  </g>
 </svg>
